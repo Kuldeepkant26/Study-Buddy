@@ -4,7 +4,7 @@ export default {
   id: 3,
   title: "Private, Public and Global Enterprises",
   short: "Private, Public & Global",
-  icon: "🌍",
+  icon: "earth",
   notes: [
     "<b>Private sector</b>: owned by individuals or groups. <b>Public sector</b>: owned and managed by the government (central, state or both).",
     "Three forms of public enterprises: <b>Departmental undertaking</b>, <b>Statutory corporation</b>, <b>Government company</b>.",

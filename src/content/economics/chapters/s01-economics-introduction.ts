@@ -6,7 +6,7 @@ export default {
   tag: "Stats",
   title: "Economics: An Introduction",
   short: "Intro to Economics",
-  icon: "🧭",
+  icon: "compass",
   notes: [
     "<b>Economics</b> studies how people make choices to use <b>scarce resources</b> to satisfy their <b>unlimited wants</b>.",
     "<b>Scarcity</b>: resources (land, labour, capital, time) are limited and have <b>alternative uses</b>, so we must <b>choose</b>.",

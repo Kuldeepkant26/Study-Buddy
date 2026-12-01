@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Measures of Central Tendency – Median and Mode",
   short: "Median & Mode",
-  icon: "🎯",
+  icon: "target",
   notes: [
     "<b>Median</b> = the <b>middle value</b> when data is arranged in order. It divides data into <b>two equal parts</b>. It is a <b>positional</b> average.",
     "Individual series: Median = size of the <b>(N + 1) ÷ 2</b> th item. If N is even, take the average of the two middle items. <b>Always arrange the data first.</b>",

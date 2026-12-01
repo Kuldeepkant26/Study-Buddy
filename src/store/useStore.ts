@@ -4,14 +4,12 @@ import { localStore } from "./storage";
 import { onCorrect, onWrong, type ReviewItem } from "@/lib/srs";
 import { dayKey } from "@/lib/util";
 import { DEFAULT_STUDENT_NAME } from "@/config";
-
-export type ThemeId = "notebook" | "pastel" | "night" | "minimal";
-export type FontId = "hand" | "neat";
+import { DEFAULT_ACCENT, DEFAULT_MODE, isAccent, isMode, type AccentId, type ThemeMode } from "@/lib/themes";
 
 export interface Prefs {
   name: string;
-  theme: ThemeId;
-  font: FontId;
+  mode: ThemeMode;
+  accent: AccentId;
   showStreak: boolean;
 }
 
@@ -71,7 +69,7 @@ interface Actions {
 }
 
 export const initialData = (): Data => ({
-  prefs: { name: DEFAULT_STUDENT_NAME, theme: "notebook", font: "hand", showStreak: true },
+  prefs: { name: DEFAULT_STUDENT_NAME, mode: DEFAULT_MODE, accent: DEFAULT_ACCENT, showStreak: true },
   stats: {},
   review: {},
   best: {},
@@ -166,11 +164,27 @@ export const useStore = create<Data & SyncMeta & Actions>()(
       }),
       merge: (persisted, current) => {
         const p = (persisted || {}) as Partial<Data>;
-        return { ...current, ...p, prefs: { ...current.prefs, ...(p.prefs || {}) } };
+        return { ...current, ...p, prefs: normalizePrefs(p.prefs) };
       },
     },
   ),
 );
+
+/**
+ * Clean up saved preferences: fills in missing values, drops unknown ones, and maps
+ * settings saved by older versions (theme "notebook" | "pastel" | "night" | "minimal",
+ * font "hand" | "neat") to the current mode + accent.
+ */
+export function normalizePrefs(raw: unknown): Prefs {
+  const base = initialData().prefs;
+  const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return {
+    name: typeof p.name === "string" && p.name.trim() ? p.name : base.name,
+    mode: isMode(p.mode) ? p.mode : p.theme === "night" ? "dark" : base.mode,
+    accent: isAccent(p.accent) ? p.accent : base.accent,
+    showStreak: typeof p.showStreak === "boolean" ? p.showStreak : base.showStreak,
+  };
+}
 
 /* ---------- backup ---------- */
 
@@ -194,7 +208,7 @@ export function parseBackup(raw: unknown): Data | null {
     return {
       ...base,
       ...picked,
-      prefs: { ...base.prefs, ...(d.prefs || {}) },
+      prefs: normalizePrefs(d.prefs),
       exams: Array.isArray(d.exams) ? d.exams : [],
     };
   } catch {

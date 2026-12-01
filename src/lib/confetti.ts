@@ -12,7 +12,7 @@ export function confetti() {
   canvas.height = innerHeight * dpr;
   ctx.scale(dpr, dpr);
   const css = getComputedStyle(document.documentElement);
-  const colors = ["--accent", "--hl-y", "--tape2", "--hl-g", "--margin"].map((v) => css.getPropertyValue(v).trim() || "#d24e85");
+  const colors = ["--primary", "--success", "--warning", "--primary", "--danger"].map((v) => css.getPropertyValue(v).trim() || "#4f46e5");
   const parts = Array.from({ length: 120 }, () => ({
     x: innerWidth / 2,
     y: innerHeight / 3,

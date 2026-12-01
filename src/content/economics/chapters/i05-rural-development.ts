@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Rural Development",
   short: "Rural Development",
-  icon: "🌾",
+  icon: "wheat",
   notes: [
     "<b>Rural development</b> means developing villages that lag behind: better literacy, health, sanitation, land reforms, infrastructure (roads, electricity, irrigation, credit, markets) and reducing poverty.",
     "<b>Rural credit</b>: farmers need credit for seeds, fertilisers, tools and family needs. Sources: <b>institutional</b> (commercial banks, <b>Regional Rural Banks</b> (1975), cooperative banks, <b>NABARD</b>) and <b>non-institutional</b> (moneylenders, traders, who charge very high interest).",

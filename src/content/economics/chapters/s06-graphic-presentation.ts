@@ -6,7 +6,7 @@ export default {
   tag: "Stats",
   title: "Graphic Presentation",
   short: "Graphic Presentation",
-  icon: "📈",
+  icon: "chart-line",
   notes: [
     "Graphs of a frequency distribution: <b>Histogram</b>, <b>Frequency polygon</b>, <b>Frequency curve</b>, <b>Ogive</b> (cumulative frequency curve). Graphs of time series: <b>Arithmetic line graph</b>.",
     "<b>Histogram</b>: adjacent rectangles for a <b>continuous</b> series, <b>no gaps</b> between bars. Class intervals on the X-axis, frequencies on the Y-axis. <b>Area</b> of each bar is proportional to frequency. With <b>unequal</b> classes, frequencies must be adjusted first. <b>Mode</b> can be found from a histogram.",

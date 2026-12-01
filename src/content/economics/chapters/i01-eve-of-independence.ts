@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Indian Economy on the Eve of Independence",
   short: "Eve of Independence",
-  icon: "🇮🇳",
+  icon: "flag",
   notes: [
     "Under British rule, India became a <b>supplier of raw materials</b> for British industries and a <b>market for British finished goods</b>. The economy was stagnant and poor.",
     "Economists who estimated India's national/per capita income in colonial times: <b>Dadabhai Naoroji</b>, William Digby, Findlay Shirras, <b>V.K.R.V. Rao</b> (his estimates are considered the most significant) and R.C. Desai.",

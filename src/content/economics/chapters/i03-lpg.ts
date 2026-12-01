@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Liberalisation, Privatisation and Globalisation: An Appraisal",
   short: "LPG Reforms",
-  icon: "🌐",
+  icon: "globe",
   notes: [
     "<b>1991 crisis</b>: India faced a <b>balance of payments crisis</b>. Foreign exchange reserves fell so low they could not pay for even <b>two weeks of imports</b>; prices of essential goods rose. India took loans from the <b>World Bank</b> and <b>IMF</b> and announced the <b>New Economic Policy (NEP), 1991</b>.",
     "Two types of measures: <b>Stabilisation</b> (short-term: fix balance of payments, control inflation) and <b>Structural reform</b> (long-term: improve efficiency and competitiveness).",

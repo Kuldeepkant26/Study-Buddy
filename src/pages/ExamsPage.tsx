@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { CalendarDays, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { SUBJECTS, getSubject } from "@/content";
 import { chLabel } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { planExam, upcomingExams } from "@/lib/progress";
 import { dayKey, daysBetween, formatDay, parseDay } from "@/lib/util";
-import { Page, TopBar } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui";
+import { Page, PageHeader } from "@/components/layout/Page";
+
+const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
 
 export default function ExamsPage() {
   const { exams, addExam, removeExam, stats, review } = useStore();
@@ -18,133 +23,150 @@ export default function ExamsPage() {
 
   return (
     <Page>
-      <TopBar back="/" backLabel="← Home" />
-      <header className="stack" style={{ gap: 6 }}>
-        <h1>📅 Exam planner</h1>
-        <p className="sub">Add each exam from your date sheet. The plan puts your weakest chapters first and keeps the last day for final revision.</p>
-      </header>
+      <PageHeader
+        title="Exam planner"
+        description="Add each exam from your date sheet. The plan puts your weakest chapters first and keeps the last day for final revision."
+      />
 
-      <form
-        className="card stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!label.trim() || !date) return;
-          addExam({ label: label.trim(), date, subjectId: subjectId || undefined });
-          setLabel("");
-          setDate("");
-        }}
-      >
-        <h3>Add an exam</h3>
-        <div className="field">
-          <label htmlFor="ex-label">Name</label>
-          <input id="ex-label" className="input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. BST unit test" />
-        </div>
-        <div className="row" style={{ alignItems: "flex-end" }}>
-          <div className="field" style={{ flex: "1 1 160px" }}>
-            <label htmlFor="ex-date">Date</label>
-            <input id="ex-date" className="input" type="date" min={dayKey(now)} value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-          <div className="field" style={{ flex: "1 1 160px" }}>
-            <label htmlFor="ex-sub">Subject</label>
-            <select id="ex-sub" className="input" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-              {SUBJECTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-              <option value="">Other subject</option>
-            </select>
-          </div>
-        </div>
-        <button className="btn" type="submit" disabled={!label.trim() || !date} style={{ alignSelf: "flex-start" }}>
-          Add exam
-        </button>
-      </form>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:sticky lg:top-24">
+          <CardHeader title="Add an exam" description="It appears in your plan straight away." />
+          <form
+            className="space-y-4 p-5 sm:p-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!label.trim() || !date) return;
+              addExam({ label: label.trim(), date, subjectId: subjectId || undefined });
+              setLabel("");
+              setDate("");
+            }}
+          >
+            <Field label="Name" htmlFor="ex-label">
+              <Input id="ex-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. BST unit test" />
+            </Field>
+            <Field label="Date" htmlFor="ex-date">
+              <Input id="ex-date" type="date" min={dayKey(now)} value={date} onChange={(e) => setDate(e.target.value)} />
+            </Field>
+            <Field label="Subject" htmlFor="ex-sub">
+              <Select id="ex-sub" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+                {SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+                <option value="">Other subject</option>
+              </Select>
+            </Field>
+            <Button type="submit" disabled={!label.trim() || !date} className="w-full">
+              <Plus /> Add exam
+            </Button>
+          </form>
+        </Card>
 
-      {upcoming.length === 0 && <div className="empty">No upcoming exams yet. Add one above.</div>}
+        <div className="space-y-6 lg:col-span-2">
+          {upcoming.length === 0 && (
+            <Card>
+              <EmptyState icon={CalendarDays} title="No upcoming exams" description="Add one from your date sheet to get a day-by-day revision plan." />
+            </Card>
+          )}
 
-      {upcoming.map((exam) => {
-        const subject = getSubject(exam.subjectId);
-        const days = daysBetween(now, parseDay(exam.date));
-        const plan = subject ? planExam(subject, exam, { stats, review }, now) : [];
-        return (
-          <section key={exam.id} className="stack">
-            <div className="examcard">
-              <div className="stack" style={{ gap: 2 }}>
-                <h2 className="sec" style={{ margin: 0 }}>
-                  {exam.label}
-                </h2>
-                <span className="small">
-                  {formatDay(parseDay(exam.date))} · {days === 0 ? "today" : days === 1 ? "tomorrow" : `${days} days left`}
-                  {subject ? ` · ${subject.name}` : ""}
-                </span>
-              </div>
-              <button className="linkbtn" onClick={() => removeExam(exam.id)} aria-label={`Remove ${exam.label}`}>
-                Remove
-              </button>
-            </div>
-            {days === 0 ? (
-              <p>All the best today! Stay calm, read each question twice. 💪</p>
-            ) : plan.length ? (
-              <ol className="plan">
-                {plan.map((d, k) => (
-                  <li key={d.day} className={k === 0 ? "today" : ""}>
-                    <span className="d">{k === 0 ? "TODAY" : formatDay(d.day)}</span>
-                    <span>
-                      {d.tasks.map((t, j) =>
-                        t.kind === "final" ? (
-                          <span key={j}>
-                            Final revision:{" "}
-                            <Link to={`/s/${subject!.id}/quiz?mode=review`}>mistakes</Link>,{" "}
-                            <Link to={`/s/${subject!.id}/quiz?mode=mock&timer=1`}>mock test</Link>
-                            {subject!.fullForms?.length ? (
-                              <>
-                                , <Link to={`/s/${subject!.id}/full-forms`}>full forms</Link>
-                              </>
-                            ) : null}
-                          </span>
-                        ) : (
-                          <span key={j}>
-                            {t.kind === "revise" ? "Revise " : ""}
-                            {t.chapters.map((c, n) => (
-                              <span key={c.id}>
-                                {n > 0 && " + "}
-                                <Link to={`/s/${subject!.id}/c/${c.id}`}>
-                                  {chLabel(c)} {c.short}
+          {upcoming.map((exam) => {
+            const subject = getSubject(exam.subjectId);
+            const days = daysBetween(now, parseDay(exam.date));
+            const plan = subject ? planExam(subject, exam, { stats, review }, now) : [];
+            return (
+              <Card key={exam.id} className="overflow-hidden">
+                <div className="flex items-start justify-between gap-4 border-b border-border p-5 sm:p-6">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-semibold tracking-tight">{exam.label}</h2>
+                      <Badge tone={days <= 3 ? "warning" : "primary"}>{days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days left`}</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDay(parseDay(exam.date))}
+                      {subject ? ` · ${subject.name}` : ""}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="icon-sm" onClick={() => removeExam(exam.id)} aria-label={`Remove ${exam.label}`} title="Remove exam" className="hover:text-danger">
+                    <Trash2 />
+                  </Button>
+                </div>
+
+                {days === 0 ? (
+                  <p className="p-5 text-sm sm:p-6">All the best today! Stay calm and read each question twice.</p>
+                ) : plan.length ? (
+                  <ol className="relative space-y-1 p-3 sm:p-4">
+                    {plan.map((d, k) => (
+                      <li key={d.day} className={cn("grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-3 rounded-lg px-3 py-2.5 text-sm", k === 0 && "bg-primary/[0.06]")}>
+                        <span className={cn("text-xs font-medium tabular-nums", k === 0 ? "text-primary" : "text-muted-foreground")}>{k === 0 ? "Today" : formatDay(d.day)}</span>
+                        <span className="leading-relaxed">
+                          {d.tasks.map((t, j) =>
+                            t.kind === "final" ? (
+                              <span key={j}>
+                                Final revision:{" "}
+                                <Link className={linkClass} to={`/s/${subject!.id}/quiz?mode=review`}>
+                                  mistakes
                                 </Link>
+                                ,{" "}
+                                <Link className={linkClass} to={`/s/${subject!.id}/quiz?mode=mock&timer=1`}>
+                                  mock test
+                                </Link>
+                                {subject!.fullForms?.length ? (
+                                  <>
+                                    ,{" "}
+                                    <Link className={linkClass} to={`/s/${subject!.id}/full-forms`}>
+                                      full forms
+                                    </Link>
+                                  </>
+                                ) : null}
                               </span>
-                            ))}
-                          </span>
-                        ),
-                      )}
+                            ) : (
+                              <span key={j}>
+                                {t.kind === "revise" ? "Revise " : ""}
+                                {t.chapters.map((c, n) => (
+                                  <span key={c.id}>
+                                    {n > 0 && " + "}
+                                    <Link className={linkClass} to={`/s/${subject!.id}/c/${c.id}`}>
+                                      {chLabel(c)} {c.short}
+                                    </Link>
+                                  </span>
+                                ))}
+                              </span>
+                            ),
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="p-5 text-sm text-muted-foreground sm:p-6">Revise your notes for this one. Plans appear for subjects that are in the app.</p>
+                )}
+              </Card>
+            );
+          })}
+
+          {past.length > 0 && (
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex list-none items-center justify-between gap-3 px-5 py-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                Past exams ({past.length})
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <ul className="divide-y divide-border border-t border-border">
+                {past.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <span>
+                      {e.label} <span className="text-muted-foreground">· {formatDay(parseDay(e.date))}</span>
                     </span>
+                    <Button variant="ghost" size="icon-sm" onClick={() => removeExam(e.id)} aria-label={`Remove ${e.label}`} className="hover:text-danger">
+                      <Trash2 />
+                    </Button>
                   </li>
                 ))}
-              </ol>
-            ) : (
-              <p className="small">Revise your notes for this one. (Plans appear for subjects added in the app.)</p>
-            )}
-          </section>
-        );
-      })}
-
-      {past.length > 0 && (
-        <details>
-          <summary className="small">Past exams ({past.length})</summary>
-          <ul className="mlist" style={{ marginTop: 8 }}>
-            {past.map((e) => (
-              <li key={e.id} className="row" style={{ justifyContent: "space-between" }}>
-                <span>
-                  {e.label} <small>{formatDay(parseDay(e.date))}</small>
-                </span>
-                <button className="linkbtn" onClick={() => removeExam(e.id)}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+              </ul>
+            </details>
+          )}
+        </div>
+      </div>
     </Page>
   );
 }

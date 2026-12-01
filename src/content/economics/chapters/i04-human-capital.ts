@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Human Capital Formation",
   short: "Human Capital",
-  icon: "🎓",
+  icon: "graduation-cap",
   notes: [
     "<b>Human capital</b> = the stock of <b>skill, knowledge and expertise</b> of a nation's people. <b>Human capital formation</b> = increasing it through investment.",
     "<b>Sources</b> of human capital: (1) expenditure on <b>education</b>, (2) expenditure on <b>health</b>, (3) <b>on-the-job training</b>, (4) <b>migration</b> (moving for better jobs), (5) expenditure on <b>information</b> (about jobs, education, health).",

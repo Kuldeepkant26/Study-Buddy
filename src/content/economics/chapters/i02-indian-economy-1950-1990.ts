@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Indian Economy (1950–1990)",
   short: "Economy 1950–1990",
-  icon: "🏭",
+  icon: "factory",
   notes: [
     "After independence India chose a <b>mixed economy</b>: both <b>public</b> (government) and <b>private</b> sectors, with a socialist pattern.",
     "The <b>Planning Commission</b> was set up in <b>1950</b> with the <b>Prime Minister</b> as chairperson. The first <b>Five Year Plan</b> started in <b>1951</b>. (In 2015 the Planning Commission was replaced by <b>NITI Aayog</b>.)",

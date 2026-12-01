@@ -52,6 +52,38 @@ export interface Num {
   t?: 1;
 }
 
+/** Icon for a subject or chapter. Each name maps to a Lucide icon in src/components/study/ContentIcon.tsx. */
+export type IconName =
+  | "activity"
+  | "briefcase"
+  | "building"
+  | "chart-column"
+  | "chart-line"
+  | "chart-pie"
+  | "chart-scatter"
+  | "clipboard-list"
+  | "compass"
+  | "earth"
+  | "factory"
+  | "flag"
+  | "globe"
+  | "graduation-cap"
+  | "handshake"
+  | "hard-hat"
+  | "landmark"
+  | "laptop"
+  | "layers"
+  | "leaf"
+  | "map"
+  | "scroll"
+  | "sigma"
+  | "store"
+  | "table"
+  | "target"
+  | "trending-up"
+  | "wallet"
+  | "wheat";
+
 /** [front, back] */
 export type Card = [string, string];
 
@@ -64,7 +96,7 @@ export interface Chapter {
   tag?: string;
   title: string;
   short: string;
-  icon: string;
+  icon: IconName;
   notes: string[];
   cards: Card[];
   mcq: MCQ[];
@@ -110,7 +142,7 @@ export interface Subject {
   id: string;
   name: string;
   short: string;
-  icon: string;
+  icon: IconName;
   description: string;
   classLevel: string;
   board: string;

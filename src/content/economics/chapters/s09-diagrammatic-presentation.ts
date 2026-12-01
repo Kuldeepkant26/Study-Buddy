@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Diagrammatic Presentation",
   short: "Diagrammatic Presentation",
-  icon: "🥧",
+  icon: "chart-pie",
   notes: [
     "<b>Diagrams</b> make data attractive, easy to understand and easy to compare, and they are remembered longer.",
     "<b>Bar diagram</b>: a <b>one-dimensional</b> diagram; only the <b>length</b> (height) of a bar matters. Bars have <b>equal width</b> and <b>equal gaps</b>. Used for discrete or category data.",

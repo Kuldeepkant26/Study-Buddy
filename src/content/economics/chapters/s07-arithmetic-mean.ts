@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Measures of Central Tendency – Arithmetic Mean",
   short: "Arithmetic Mean",
-  icon: "➗",
+  icon: "sigma",
   notes: [
     "<b>Central tendency</b> (average) = one value that represents the whole data. Main averages: <b>Arithmetic Mean</b>, <b>Median</b>, <b>Mode</b>.",
     "<b>Arithmetic mean</b> = sum of all values ÷ number of values. <b>X̄ = ΣX ÷ N</b>.",

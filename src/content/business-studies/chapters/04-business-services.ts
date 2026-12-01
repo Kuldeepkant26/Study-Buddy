@@ -4,7 +4,7 @@ export default {
   id: 4,
   title: "Business Services",
   short: "Business Services",
-  icon: "🏦",
+  icon: "landmark",
   notes: [
     "<b>Services</b> are activities, not things. 5 features (5 I's): <b>Intangibility</b> (can't touch), <b>Inconsistency</b> (differs each time), <b>Inseparability</b> (made and used together), <b>Inventory</b> (can't be stored), <b>Involvement</b> (customer takes part).",
     "<b>Goods vs Services</b>: goods are tangible, services intangible; goods can be stored, services cannot; ownership of goods transfers, not of services; goods are made first and used later, services are made and used at the same time.",

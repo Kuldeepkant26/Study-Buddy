@@ -14,7 +14,7 @@ const subject: Subject = {
   id: "business-studies",
   name: "Business Studies",
   short: "BST",
-  icon: "💼",
+  icon: "briefcase",
   description: "Class 11 RBSE Business Studies: all 8 chapters.",
   classLevel: "11",
   board: "RBSE",

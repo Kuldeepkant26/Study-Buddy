@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -51,6 +52,7 @@ export default defineConfig(({ mode }) => {
   plugins: [
     apiDevServer(),
     react(),
+    tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
@@ -58,8 +60,8 @@ export default defineConfig(({ mode }) => {
         name: "Study Buddy",
         short_name: "Study Buddy",
         description: "Notes, flashcards, practice and mock tests for every subject.",
-        theme_color: "#D24E85",
-        background_color: "#FBFAFF",
+        theme_color: "#4F46E5",
+        background_color: "#F7F8FA",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -71,19 +73,10 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // the Inter font ships Greek/Cyrillic/Vietnamese files too; only Latin is needed offline
+        globIgnores: ["**/inter-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts",
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
       },
     }),
   ],

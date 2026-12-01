@@ -6,7 +6,7 @@ export default {
   tag: "Stats",
   title: "Textual and Tabular Presentation",
   short: "Textual & Tabular",
-  icon: "🧾",
+  icon: "table",
   notes: [
     "Data can be presented in three ways: <b>Textual</b> (in words), <b>Tabular</b> (in a table) and <b>Diagrammatic/Graphic</b> (in pictures and graphs).",
     "<b>Textual presentation</b>: data written in a paragraph. Good for <b>small</b> amounts of data; hard to compare when data is large.",

@@ -4,7 +4,7 @@ export default {
   id: 8,
   title: "Sources of Business Finance",
   short: "Sources of Finance",
-  icon: "💰",
+  icon: "wallet",
   notes: [
     "<b>Fixed capital</b>: money for fixed assets (land, building, machinery); long-term. <b>Working capital</b>: money for day-to-day work (raw material, wages, rent); short-term.",
     "By period: <b>Long-term</b> (more than 5 years), <b>Medium-term</b> (1 to 5 years), <b>Short-term</b> (up to 1 year).",

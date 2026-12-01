@@ -25,7 +25,7 @@ const subject: Subject = {
   id: "economics",
   name: "Economics",
   short: "Eco",
-  icon: "📈",
+  icon: "trending-up",
   description: "Class 11 RBSE Economics: Statistics + Indian Economic Development.",
   classLevel: "11",
   board: "RBSE",

@@ -4,7 +4,7 @@ export default {
   id: 7,
   title: "Formation of a Company",
   short: "Formation of a Company",
-  icon: "📜",
+  icon: "scroll",
   notes: [
     "Main stages: <b>Promotion → Incorporation → Capital Subscription</b>. (Some books add <b>Commencement of business</b> as a 4th stage. Follow what your teacher taught.)",
     "<b>Promoter</b>: person who gets the idea and takes steps to form the company. He is <b>neither an agent nor a trustee</b> of the company; he has a <b>fiduciary</b> (trust) position.",

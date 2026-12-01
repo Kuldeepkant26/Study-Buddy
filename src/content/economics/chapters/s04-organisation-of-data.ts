@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Organisation of Data",
   short: "Organisation of Data",
-  icon: "🗂️",
+  icon: "layers",
   notes: [
     "<b>Raw data</b> = data in its original, unarranged form. <b>Classification</b> = arranging data into groups by common features.",
     "Types of classification: <b>Chronological</b> (by time, e.g. years), <b>Spatial</b> (by place), <b>Qualitative</b> (by attributes like gender, literacy), <b>Quantitative</b> (by measurable values like marks, income).",

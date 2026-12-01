@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Environment and Sustainable Development",
   short: "Environment",
-  icon: "🌳",
+  icon: "leaf",
   notes: [
     "<b>Environment</b> = all <b>biotic</b> (living: plants, animals) and <b>abiotic</b> (non-living: air, water, land) factors around us.",
     "<b>Functions of the environment</b>: (1) <b>supplies resources</b> (renewable and non-renewable), (2) <b>assimilates waste</b>, (3) <b>sustains life</b> (sun, soil, water, biodiversity), (4) provides <b>aesthetic services</b> (scenery).",

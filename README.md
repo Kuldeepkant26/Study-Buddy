@@ -82,7 +82,7 @@ Chapter shape (see `src/content/types.ts`):
 
 ```ts
 {
-  id: 1, title: "…", short: "…", icon: "📒",
+  id: 1, title: "…", short: "…", icon: "compass",   // an IconName (src/content/types.ts); new names also go in ContentIcon.tsx
   notes: ["<b>Key term</b>: explanation"],          // <b>, <i>, <br> allowed
   cards: [["Front", "Back"]],
   mcq:  [{ q: "…", o: ["A", "B", "C", "D"], a: 1, e: "why" }],     // a = index of right option
@@ -93,7 +93,7 @@ Chapter shape (see `src/content/types.ts`):
 ```
 
 - Two-book subjects: give chapters `tag` + `no` (e.g. `tag: "Stats", no: 3`) and list `parts` in the subject.
-- `t: 1` marks a teacher's important topic (⭐ badge). Use it only for topics a teacher actually gave.
+- `t: 1` marks a teacher's important topic ("Teacher's topic" badge). Use it only for topics a teacher actually gave.
 - `formulas` on the subject feeds the formula sheet page.
 - Question ids are a hash of the question text, so editing a question's text resets its progress.
 
@@ -105,12 +105,19 @@ server/               API logic: handlers, auth (scrypt + signed tokens), MongoD
 scripts/              create-admin
 src/
   content/            subjects as data + content tests
-  lib/                questions, grading, spaced repetition, progress, planner, quiz builder, API client, sync
+  lib/                questions, grading, spaced repetition, progress, planner, quiz builder, API client, sync, themes
   store/              zustand stores: progress (persisted) and session
-  components/         QuestionCard, AccountSection, shared UI
-  pages/              Login, Home, Subject, Chapter, Quiz, Teacher Qs, Full forms, Formulas, Review, Exams, Settings, Admin
-  styles/             themes.css (CSS variables per theme), global.css
+  hooks/              shared React hooks (logout)
+  components/
+    ui/               design-system primitives: Button, Card, Badge, Progress, Field, Segmented, Switch, Alert, Dialog…
+    layout/           app shell (top navbar, phone tab bar, user menu), Logo, Page + PageHeader, ThemeSync
+    study/            QuestionCard, Flashcards, SubjectCard, NextStepCard, DataTable, ContentIcon
+    settings/         settings sections (account, PIN, sync status)
+  pages/              Login, Dashboard (Home), Subjects, Subject, Chapter, Quiz, Teacher Qs, Full forms, Formulas, Mistakes, Planner, Settings, Admin
+  styles/index.css    Tailwind CSS v4 + design tokens (light/dark modes, accent colours)
 ```
+
+**Styling:** Tailwind CSS v4, icons from [Lucide](https://lucide.dev), Inter font (bundled, works offline). Every colour comes from the tokens in `src/styles/index.css` (`bg-background`, `text-muted-foreground`, `bg-primary/10`, …), so light/dark mode and the six accent colours work everywhere automatically. To add an accent, add a block there and an entry in `ACCENTS` in `src/lib/themes.ts`. Subject and chapter `icon` fields are Lucide icon names, mapped in `src/components/study/ContentIcon.tsx`.
 
 ## Roadmap
 

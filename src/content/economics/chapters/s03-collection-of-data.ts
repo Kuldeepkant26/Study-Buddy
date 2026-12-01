@@ -6,7 +6,7 @@ export default {
   tag: "Stats",
   title: "Collection of Data",
   short: "Collection of Data",
-  icon: "📋",
+  icon: "clipboard-list",
   notes: [
     "<b>Primary data</b>: collected <b>first-hand</b> by the investigator for his own purpose (original). <b>Secondary data</b>: already collected by someone else, used again (published/unpublished).",
     "Methods of collecting primary data: <b>Direct personal investigation</b>, <b>Indirect oral investigation</b> (asking third parties/witnesses), <b>Information from local sources or correspondents</b>, <b>Mailed questionnaire</b>, <b>Schedules filled by enumerators</b>, <b>Telephone interview</b>.",

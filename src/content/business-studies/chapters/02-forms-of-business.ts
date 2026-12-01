@@ -4,7 +4,7 @@ export default {
   id: 2,
   title: "Forms of Business Organisation",
   short: "Forms of Business",
-  icon: "🏛️",
+  icon: "building",
   notes: [
     "Forms: <b>Sole proprietorship, Joint Hindu Family (JHF) business, Partnership, Cooperative society, Joint stock company</b>.",
     "<b>Sole proprietorship</b>: one person owns, manages and controls. Unlimited liability, gets all profit, bears all risk, no separate legal entity, easy to start and close, keeps secrets.",

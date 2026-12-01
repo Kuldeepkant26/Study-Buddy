@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ *
+ * Every colour in the app comes from these variables, so a theme is just a set of values:
+ *   - mode:   light (default) or dark (class "dark" on <html>)
+ *   - accent: data-accent="indigo|violet|blue|emerald|rose|graphite" on <html>
+ * Components use them through Tailwind names: bg-background, text-muted-foreground, bg-primary/10, …
+ * The list of accents shown in Settings lives in src/lib/themes.ts.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --animate-enter: enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop: pop 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+}
+
+/* ---------- modes ---------- */
+
+:root {
+  --background: #f7f8fa;
+  --foreground: #101218;
+  --card: #ffffff;
+  --muted: #f1f3f6;
+  --muted-foreground: #5f6675;
+  --border: #e4e7ec;
+  --input: #d6dae1;
+  --primary-foreground: #ffffff;
+  --success: oklch(0.527 0.154 150.069);
+  --danger: oklch(0.577 0.245 27.325);
+  --warning: oklch(0.555 0.163 48.998);
+  color-scheme: light;
+}
+
+:root.dark {
+  --background: #0c0d10;
+  --foreground: #eceef2;
+  --card: #14161a;
+  --muted: #1b1e23;
+  --muted-foreground: #9ba1ad;
+  --border: #25282e;
+  --input: #30343b;
+  --primary-foreground: #0c0d10;
+  --success: oklch(0.792 0.209 151.711);
+  --danger: oklch(0.704 0.191 22.216);
+  --warning: oklch(0.828 0.189 84.429);
+  color-scheme: dark;
+}
+
+/* ---------- accents (light value, then dark value) ---------- */
+
+:root,
+:root[data-accent="indigo"] { --primary: oklch(0.511 0.23 276.966); }
+:root.dark,
+:root.dark[data-accent="indigo"] { --primary: oklch(0.673 0.182 276.935); }
+
+:root[data-accent="violet"] { --primary: oklch(0.541 0.281 293.009); }
+:root.dark[data-accent="violet"] { --primary: oklch(0.702 0.183 293.541); }
+
+:root[data-accent="blue"] { --primary: oklch(0.546 0.245 262.881); }
+:root.dark[data-accent="blue"] { --primary: oklch(0.707 0.165 254.624); }
+
+:root[data-accent="emerald"] { --primary: oklch(0.508 0.118 165.612); }
+:root.dark[data-accent="emerald"] { --primary: oklch(0.765 0.177 163.223); }
+
+:root[data-accent="rose"] { --primary: oklch(0.586 0.253 17.585); }
+:root.dark[data-accent="rose"] { --primary: oklch(0.712 0.194 13.428); }
+
+:root[data-accent="graphite"] { --primary: oklch(0.21 0.006 285.885); }
+:root.dark[data-accent="graphite"] { --primary: oklch(0.92 0.004 286.32); }
+
+/* ---------- base ---------- */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-gutter: stable;
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  #root {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-primary) 70%, transparent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Text from our content files may contain <b>, <i>, <br>. */
+@utility rich {
+  & b,
+  & strong {
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+}
+
+/* ---------- smooth theme switching ---------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* fallback for browsers without View Transitions */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease !important;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

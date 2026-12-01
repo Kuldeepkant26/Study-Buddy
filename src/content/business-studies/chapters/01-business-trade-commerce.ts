@@ -4,7 +4,7 @@ export default {
   id: 1,
   title: "Business, Trade and Commerce",
   short: "Business, Trade & Commerce",
-  icon: "🏪",
+  icon: "store",
   notes: [
     "<b>Economic activities</b> are done to earn money (business, profession, employment). <b>Non-economic activities</b> are done out of love, kindness, religion or for the country, e.g. a mother cooking for her family, helping a blind person cross the road, praying.",
     "<b>Business</b> = regular buying/production and selling of goods and services to earn profit.",

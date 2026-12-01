@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Comparative Development Experiences of India and its Neighbours",
   short: "India, Pakistan & China",
-  icon: "🗺️",
+  icon: "map",
   notes: [
     "India and Pakistan became independent in <b>1947</b>; the <b>People's Republic of China</b> was formed in <b>1949</b>. All three started planning around the same time.",
     "First five year plans: <b>India 1951</b>, <b>China 1953</b>, <b>Pakistan 1956</b> (called the Medium Term Plan).",

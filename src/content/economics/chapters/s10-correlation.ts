@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Measures of Correlation",
   short: "Correlation",
-  icon: "🔗",
+  icon: "chart-scatter",
   notes: [
     "<b>Correlation</b> studies the <b>relationship</b> between two variables: its <b>direction</b> and its <b>degree</b> (strength). It does <b>not</b> prove cause and effect.",
     "<b>Positive correlation</b>: both move in the <b>same direction</b> (price ↑ supply ↑). <b>Negative correlation</b>: they move in <b>opposite directions</b> (price ↑ demand ↓).",

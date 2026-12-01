@@ -7,7 +7,7 @@ export default {
   tag: "Stats",
   title: "Index Numbers",
   short: "Index Numbers",
-  icon: "💹",
+  icon: "activity",
   notes: [
     "<b>Index number</b>: a statistical device that measures <b>changes</b> in a group of related variables (prices, production) over <b>time</b>. Expressed as a percentage; base year = <b>100</b>.",
     "<b>Base year</b>: the year we compare with. It should be a <b>normal year</b> (no war, flood, famine) and not too far in the past. <b>Current year</b>: the year being compared.",

@@ -6,7 +6,7 @@ export default {
   tag: "IED",
   title: "Employment: Growth, Informalisation and Other Issues",
   short: "Employment",
-  icon: "👷",
+  icon: "hard-hat",
   notes: [
     "A <b>worker</b> is anyone doing an economic activity that adds to GDP, including the self-employed.",
     "<b>Worker-population ratio</b> = (Number of workers ÷ Total population) × 100. It shows what share of people are working.",

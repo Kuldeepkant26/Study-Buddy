@@ -4,7 +4,7 @@ export default {
   id: 5,
   title: "Emerging Modes of Business",
   short: "Emerging Modes",
-  icon: "💻",
+  icon: "laptop",
   notes: [
     "<b>E-business</b>: doing business using computer networks and the internet. <b>E-commerce</b>: buying and selling online. E-business is <b>wider</b> than e-commerce.",
     "<b>Scope of e-business</b>: <b>B2B</b> (business to business, e.g. buying raw material online), <b>B2C</b> (business to consumer, e.g. online shopping), <b>Intra-B</b> (within the firm), <b>C2C</b> (consumer to consumer, e.g. selling used goods online).",

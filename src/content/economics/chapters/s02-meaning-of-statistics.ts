@@ -6,7 +6,7 @@ export default {
   tag: "Stats",
   title: "Meaning, Scope and Importance of Statistics",
   short: "Meaning of Statistics",
-  icon: "📊",
+  icon: "chart-column",
   notes: [
     "The word statistics comes from Latin <i>status</i>, Italian <i>statista</i> and German <i>statistik</i>, all meaning a <b>political state</b>.",
     "<b>Plural sense</b>: statistics = <b>numerical facts / data</b> (e.g. production figures, population data).",

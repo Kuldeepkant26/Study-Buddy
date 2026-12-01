@@ -4,7 +4,7 @@ export default {
   id: 6,
   title: "Social Responsibilities of Business and Business Ethics",
   short: "Social Resp. & Ethics",
-  icon: "🤝",
+  icon: "handshake",
   notes: [
     "<b>Social responsibility</b>: the duty of business to take decisions that are good for society. It is <b>wider</b> than legal responsibility (which is only obeying laws).",
     "Kinds: <b>Economic</b> (produce goods, earn profit), <b>Legal</b> (obey laws), <b>Ethical</b> (do what is morally right), <b>Discretionary</b> (voluntary, e.g. charity, helping flood victims).",
