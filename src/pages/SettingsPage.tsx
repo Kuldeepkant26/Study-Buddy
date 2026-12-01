@@ -7,8 +7,7 @@ import { Page, TopBar } from "@/components/ui";
 import { AccountSection } from "@/components/AccountSection";
 
 export default function SettingsPage() {
-  const { prefs, setPrefs, reset, importData } = useStore();
-  const [confirm, setConfirm] = useState(false);
+  const { prefs, setPrefs, importData } = useStore();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -101,32 +100,6 @@ export default function SettingsPage() {
           />
         </div>
         {msg && <p className={`toast ${msg.ok ? "" : "no"}`}>{msg.text}</p>}
-      </section>
-
-      <section className="stack">
-        <h2 className="sec">Start fresh</h2>
-        {!confirm ? (
-          <button className="linkbtn" onClick={() => setConfirm(true)}>
-            Reset all progress…
-          </button>
-        ) : (
-          <div className="confirm">
-            <span>Delete all scores, mistakes and exam dates? This can't be undone.</span>
-            <button
-              className="btn small"
-              onClick={() => {
-                reset();
-                setConfirm(false);
-                setMsg({ ok: true, text: "Progress reset." });
-              }}
-            >
-              Yes, reset
-            </button>
-            <button className="btn ghost small" onClick={() => setConfirm(false)}>
-              Cancel
-            </button>
-          </div>
-        )}
       </section>
 
       <p className="small">
