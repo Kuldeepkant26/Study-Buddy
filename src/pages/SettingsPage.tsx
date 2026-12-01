@@ -4,6 +4,7 @@ import { THEMES } from "@/lib/themes";
 import { dayKey } from "@/lib/util";
 import { APP_NAME } from "@/config";
 import { Page, TopBar } from "@/components/ui";
+import { AccountSection } from "@/components/AccountSection";
 
 export default function SettingsPage() {
   const { prefs, setPrefs, reset, importData } = useStore();
@@ -30,6 +31,8 @@ export default function SettingsPage() {
     <Page>
       <TopBar back={-1} />
       <h1>Settings</h1>
+
+      <AccountSection />
 
       <section className="stack">
         <div className="field">
@@ -77,7 +80,7 @@ export default function SettingsPage() {
 
       <section className="stack">
         <h2 className="sec">Backup</h2>
-        <p className="sub">Your progress is saved on this device. Download a backup now and then, so nothing is lost if you change phones or clear the browser.</p>
+        <p className="sub">Your progress is saved on this phone and in the cloud. You can also download a copy as a file.</p>
         <div className="row">
           <button className="btn ghost small" onClick={download}>
             ⬇ Download backup

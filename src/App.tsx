@@ -1,4 +1,8 @@
 import { useEffect } from "react";
+import { useSession } from "@/store/session";
+import { startSync, stopSync } from "@/lib/sync";
+import LoginPage from "@/pages/LoginPage";
+import AdminPage from "@/pages/AdminPage";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { useStore } from "@/store/useStore";
 import { THEMES } from "@/lib/themes";
@@ -27,18 +31,35 @@ function ThemeSync() {
   return null;
 }
 
+/** Starts syncing with the server while someone is logged in. */
+function SyncManager({ token }: { token: string }) {
+  useEffect(() => {
+    startSync();
+    return () => stopSync();
+  }, [token]);
+  return null;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo({ top: 0 }), [pathname]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
   return null;
 }
 
 export default function App() {
+  const token = useSession((s) => s.token);
   return (
     <BrowserRouter>
       <ThemeSync />
       <ScrollToTop />
-      <Routes>
+      {!token ? (
+        <LoginPage />
+      ) : (
+        <>
+          <SyncManager token={token} />
+          <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/s/:sid" element={<SubjectPage />} />
         <Route path="/s/:sid/c/:cid" element={<ChapterPage />} />
@@ -49,8 +70,11 @@ export default function App() {
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/exams" element={<ExamsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<NotFound />} />
-      </Routes>
+          </Routes>
+        </>
+      )}
     </BrowserRouter>
   );
 }

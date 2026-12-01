@@ -45,6 +45,16 @@ export interface Data {
   mastered: number;
 }
 
+/** Local-only bookkeeping (not part of the synced data). */
+export interface SyncMeta {
+  /** user id this local copy belongs to; null = made before logging in */
+  owner: string | null;
+  /** when the data last changed (epoch ms); used for last-write-wins sync */
+  updatedAt: number;
+}
+
+export const DATA_KEYS = ["prefs", "stats", "review", "best", "exams", "mood", "activity", "mastered"] as const;
+
 interface Actions {
   answer: (qid: string, ok: boolean) => void;
   saveBest: (key: string, scorePct: number) => void;
@@ -54,6 +64,10 @@ interface Actions {
   setMood: (k: string) => void;
   reset: () => void;
   importData: (raw: unknown) => boolean;
+  /** replace local data with a copy from the server (does not count as a local change) */
+  applyRemote: (data: unknown, owner: string, updatedAt: number) => void;
+  /** wipe everything on this device (logout) */
+  clearAll: () => void;
 }
 
 export const initialData = (): Data => ({
@@ -69,10 +83,12 @@ export const initialData = (): Data => ({
 
 export const STORE_KEY = "study-buddy";
 
-export const useStore = create<Data & Actions>()(
+export const useStore = create<Data & SyncMeta & Actions>()(
   persist(
     (set) => ({
       ...initialData(),
+      owner: null,
+      updatedAt: 0,
 
       answer: (qid, ok) =>
         set((s) => {
@@ -96,39 +112,47 @@ export const useStore = create<Data & Actions>()(
           }
           const today = dayKey(now);
           const activity = { ...s.activity, [today]: (s.activity[today] ?? 0) + 1 };
-          return { stats, review, activity, mastered };
+          return { stats, review, activity, mastered, updatedAt: now };
         }),
 
       saveBest: (key, scorePct) =>
-        set((s) => (scorePct > (s.best[key] ?? -1) ? { best: { ...s.best, [key]: scorePct } } : s)),
+        set((s) => (scorePct > (s.best[key] ?? -1) ? { best: { ...s.best, [key]: scorePct }, updatedAt: Date.now() } : s)),
 
-      setPrefs: (p) => set((s) => ({ prefs: { ...s.prefs, ...p } })),
+      setPrefs: (p) => set((s) => ({ prefs: { ...s.prefs, ...p }, updatedAt: Date.now() })),
 
       addExam: (e) =>
         set((s) => ({
           exams: [...s.exams, { ...e, id: Math.random().toString(36).slice(2, 10) }].sort((a, b) =>
             a.date.localeCompare(b.date),
           ),
+          updatedAt: Date.now(),
         })),
 
-      removeExam: (id) => set((s) => ({ exams: s.exams.filter((e) => e.id !== id) })),
+      removeExam: (id) => set((s) => ({ exams: s.exams.filter((e) => e.id !== id), updatedAt: Date.now() })),
 
-      setMood: (k) => set({ mood: { k, day: dayKey() } }),
+      setMood: (k) => set({ mood: { k, day: dayKey() }, updatedAt: Date.now() }),
 
-      reset: () => set((s) => ({ ...initialData(), prefs: s.prefs })),
+      reset: () => set((s) => ({ ...initialData(), prefs: s.prefs, updatedAt: Date.now() })),
 
       importData: (raw) => {
         const d = parseBackup(raw);
         if (!d) return false;
-        set(d);
+        set({ ...d, updatedAt: Date.now() });
         return true;
       },
+
+      applyRemote: (raw, owner, updatedAt) => {
+        const d = parseBackup(raw) ?? initialData();
+        set({ ...d, owner, updatedAt });
+      },
+
+      clearAll: () => set({ ...initialData(), owner: null, updatedAt: 0 }),
     }),
     {
       name: STORE_KEY,
       version: 1,
       storage: createJSONStorage(() => localStore),
-      partialize: ({ prefs, stats, review, best, exams, mood, activity, mastered }): Data => ({
+      partialize: ({ prefs, stats, review, best, exams, mood, activity, mastered, owner, updatedAt }): Data & SyncMeta => ({
         prefs,
         stats,
         review,
@@ -137,6 +161,8 @@ export const useStore = create<Data & Actions>()(
         mood,
         activity,
         mastered,
+        owner,
+        updatedAt,
       }),
       merge: (persisted, current) => {
         const p = (persisted || {}) as Partial<Data>;
@@ -148,10 +174,14 @@ export const useStore = create<Data & Actions>()(
 
 /* ---------- backup ---------- */
 
+/** Just the synced data fields of the current state. */
+export function currentData(): Data {
+  const s = useStore.getState();
+  return Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as Data;
+}
+
 export function exportBackup(): string {
-  const { prefs, stats, review, best, exams, mood, activity, mastered } = useStore.getState();
-  const data: Data = { prefs, stats, review, best, exams, mood, activity, mastered };
-  return JSON.stringify({ app: "study-buddy", version: 1, exportedAt: new Date().toISOString(), data }, null, 2);
+  return JSON.stringify({ app: "study-buddy", version: 1, exportedAt: new Date().toISOString(), data: currentData() }, null, 2);
 }
 
 export function parseBackup(raw: unknown): Data | null {
@@ -160,9 +190,10 @@ export function parseBackup(raw: unknown): Data | null {
     const d = obj?.data ?? obj;
     if (!d || typeof d !== "object" || typeof d.stats !== "object" || typeof d.review !== "object") return null;
     const base = initialData();
+    const picked = Object.fromEntries(DATA_KEYS.filter((k) => k in d).map((k) => [k, d[k]]));
     return {
       ...base,
-      ...d,
+      ...picked,
       prefs: { ...base.prefs, ...(d.prefs || {}) },
       exams: Array.isArray(d.exams) ? d.exams : [],
     };
