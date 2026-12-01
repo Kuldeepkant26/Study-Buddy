@@ -12,16 +12,18 @@ interface Base {
   t?: 1;
 }
 export type McqQ = Base & { type: "mcq"; o: string[]; a: number };
-export type FillQ = Base & { type: "fill"; a: string; alt?: string[] };
+export type FillQ = Base & { type: "fill"; a: string; alt?: string[]; show?: string };
 export type TfQ = Base & { type: "tf"; a: boolean };
 export type FfQ = Base & { type: "ff"; abbr: string; a: string };
-export type Question = McqQ | FillQ | TfQ | FfQ;
-export type PracticeType = "mcq" | "fill" | "tf";
+export type NumQ = Base & { type: "num"; a: number; tol?: number; unit?: string; data?: string[][]; steps: string[] };
+export type Question = McqQ | FillQ | TfQ | NumQ | FfQ;
+export type PracticeType = "mcq" | "fill" | "tf" | "num";
 
 export const TYPE_LABEL: Record<Question["type"], string> = {
   mcq: "MCQ",
   fill: "Fill in the blank",
   tf: "True or False",
+  num: "Numerical",
   ff: "Full form",
 };
 
@@ -38,6 +40,8 @@ export function questionsOf(subject: Subject): Question[] {
     for (const m of c.mcq) out.push({ ...m, type: "mcq", subjectId: sid, ch: c.id, id: `${sid}:${c.id}:mcq:${hash(m.q)}` });
     for (const f of c.fill) out.push({ ...f, type: "fill", subjectId: sid, ch: c.id, id: `${sid}:${c.id}:fill:${hash(f.q)}` });
     for (const t of c.tf) out.push({ ...t, type: "tf", subjectId: sid, ch: c.id, id: `${sid}:${c.id}:tf:${hash(t.q)}` });
+    for (const n of c.num ?? [])
+      out.push({ ...n, e: "", type: "num", subjectId: sid, ch: c.id, id: `${sid}:${c.id}:num:${hash(n.q + JSON.stringify(n.data ?? ""))}` });
   }
   for (const [abbr, full] of subject.fullForms || []) {
     out.push({
@@ -74,7 +78,8 @@ export function masteryQuestions(subject: Subject, ch?: number): Question[] {
 
 export type Prepared =
   | { kind: "choice"; q: Question; options: string[]; correct: number }
-  | { kind: "fill"; q: FillQ; bank: string[] };
+  | { kind: "fill"; q: FillQ; bank: string[] }
+  | { kind: "num"; q: NumQ };
 
 export function prepare(q: Question, subject: Subject): Prepared {
   switch (q.type) {
@@ -89,10 +94,13 @@ export function prepare(q: Question, subject: Subject): Prepared {
       const options = shuffle([q.a, ...pick(others, 3)]);
       return { kind: "choice", q, options, correct: options.indexOf(q.a) };
     }
+    case "num":
+      return { kind: "num", q };
     case "fill": {
       const chapter = subject.chapters.find((c) => c.id === q.ch);
-      const others = [...new Set((chapter?.fill || []).map((f) => f.a).filter((a) => a !== q.a))];
-      return { kind: "fill", q, bank: shuffle([q.a, ...pick(others, 3)]) };
+      const mine = q.show ?? q.a;
+      const others = [...new Set((chapter?.fill || []).map((f) => f.show ?? f.a).filter((a) => a !== mine))];
+      return { kind: "fill", q, bank: shuffle([mine, ...pick(others, 3)]) };
     }
   }
 }

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getSubject } from "@/content";
-import type { Subject } from "@/content/types";
+import { chLabel, type Subject } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { bestKey, buildQuiz, instantFeedback, parseSpec, quizTitle, type QuizSpec } from "@/lib/quiz";
 import type { Prepared } from "@/lib/questions";
-import { gradeFill } from "@/lib/grading";
+import { gradeFill, gradeNum } from "@/lib/grading";
 import { pct } from "@/lib/util";
 import { confetti } from "@/lib/confetti";
-import { QuestionCard, correctText, type Response } from "@/components/QuestionCard";
+import { QuestionCard, Steps, correctText, type Response } from "@/components/QuestionCard";
 import { Bar, Html, Page, TopBar } from "@/components/ui";
 import NotFound from "./NotFound";
 
@@ -17,6 +17,7 @@ type Value = number | string | undefined;
 function grade(item: Prepared, value: Value): Response {
   if (value === undefined || value === "") return { given: value ?? "", ok: false };
   if (item.kind === "choice") return { given: value, ok: value === item.correct };
+  if (item.kind === "num") return { given: value, ok: gradeNum(item.q, String(value)).ok };
   const g = gradeFill(item.q, String(value));
   return { given: value, ok: g.ok, typo: g.typo };
 }
@@ -179,7 +180,7 @@ function Quiz({ subject, spec }: { subject: Subject; spec: QuizSpec }) {
           onSubmit={() => (exam ? next() : reveal())}
           result={exam ? undefined : result}
           exam={exam}
-          chapterLabel={chapter && spec.mode !== "test" && spec.mode !== "practice" ? `Ch ${chapter.id} · ${chapter.short}` : undefined}
+          chapterLabel={chapter && spec.mode !== "test" && spec.mode !== "practice" ? `${chLabel(chapter)} · ${chapter.short}` : undefined}
         />
       </div>
 
@@ -264,6 +265,10 @@ function Results({
   const list = showAll ? items.map((it, k) => ({ it, k })) : wrong;
   const givenText = (it: Prepared, v: Value) =>
     v === undefined || v === "" ? "(skipped)" : it.kind === "choice" ? it.options[v as number] : String(v);
+  const label = (it: Prepared) => {
+    const c = subject.chapters.find((x) => x.id === it.q.ch);
+    return c ? `${chLabel(c)} · ${c.short}` : "";
+  };
 
   return (
     <div className="res">
@@ -288,7 +293,7 @@ function Results({
             return (
               <Link key={c.id} to={`/s/${subject.id}/c/${c.id}`} className={`bd ${cp < 60 ? "weak" : ""}`} style={{ color: "inherit", textDecoration: "none" }}>
                 <span>
-                  {c.id}. {c.short}
+                  {chLabel(c)} · {c.short}
                 </span>
                 <Bar value={cp} />
                 <span className="n">
@@ -322,12 +327,13 @@ function Results({
           const ok = !!results[k]?.ok;
           return (
             <div key={it.q.id} className={`rv ${ok ? "" : "no"}`}>
+              <span className="small">{label(it)}</span>
               <Html as="p" className="rq" html={it.q.q.replace("___", "_____")} />
               {!ok && <p className="small">Your answer: {givenText(it, values[k])}</p>}
               <p>
                 <b>{correctText(it)}</b>
               </p>
-              <Html as="p" className="small" html={it.q.e} />
+              {it.kind === "num" ? <Steps steps={it.q.steps} /> : <Html as="p" className="small" html={it.q.e} />}
             </div>
           );
         })}

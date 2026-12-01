@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SUBJECTS } from "@/content";
+import { chLabel } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { dueIds } from "@/lib/progress";
 import { getQuestion } from "@/lib/questions";
@@ -63,7 +64,7 @@ export default function ReviewPage() {
                   return (
                     <li key={id}>
                       <Html html={q.q} />
-                      <small>{ch ? `Ch ${ch.id} · ${ch.short}` : "Full forms"}</small>
+                      <small>{ch ? `${chLabel(ch)} · ${ch.short}` : "Full forms"}</small>
                     </li>
                   );
                 })}

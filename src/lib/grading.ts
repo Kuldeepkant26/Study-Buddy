@@ -41,10 +41,34 @@ export function gradeFill(q: Pick<FillQ, "a" | "alt">, given: string): FillGrade
   return { ok: false };
 }
 
+/** Parse a typed number: ignores spaces, commas, ₹/Rs, %, and a trailing unit word. */
+export function parseNumber(given: string): number | null {
+  const s = String(given ?? "")
+    .replace(/₹|rs\.?/gi, "")
+    .replace(/[,\s%]/g, "")
+    .replace(/[a-z°]+$/i, "");
+  if (!/^[-+−]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  return Number(s.replace("−", "-"));
+}
+
+export const numTolerance = (a: number, tol?: number) => tol ?? Math.max(0.01, Math.abs(a) * 0.01);
+
+export function gradeNum(q: { a: number; tol?: number }, given: string): { ok: boolean } {
+  const n = parseNumber(given);
+  if (n === null) return { ok: false };
+  return { ok: Math.abs(n - q.a) <= numTolerance(q.a, q.tol) + 1e-9 };
+}
+
+/** 12.3456 → "12.35", 40 → "40" */
+export function formatNum(n: number): string {
+  return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+}
+
 const ALWAYS_CAP: Record<string, string> = { karta: "Karta", act: "Act", c2c: "C2C" };
 
 /** How to show a fill answer inside its sentence (capitalise after capitalised words, e.g. "Hindu ___ Act"). */
-export function displayFill(q: Pick<FillQ, "q" | "a">, word: string = q.a): string {
+export function displayFill(q: Pick<FillQ, "q" | "a" | "show">, word: string = q.a): string {
+  if (q.show && word === q.a) return q.show;
   const w = word;
   if (ALWAYS_CAP[w]) return ALWAYS_CAP[w];
   const cap = w.charAt(0).toUpperCase() + w.slice(1);

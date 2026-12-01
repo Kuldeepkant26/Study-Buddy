@@ -283,3 +283,13 @@ details.tq[open] summary::before { content: "–"; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* numericals + formulas */
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; font-size: 1.05rem; }
+.steps li { font-variant-numeric: tabular-nums; }
+.datatable { margin: -4px 0 12px; }
+.datatable td, .datatable th { text-align: center; font-variant-numeric: tabular-nums; }
+.formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1rem; background: var(--lav); padding: 8px 10px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; }
+.fcard { background: var(--page); border: 1.5px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.fcard b { font-size: 1.1rem; }
+.partname { font-family: var(--f-neat); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-top: 6px; }

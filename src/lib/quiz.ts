@@ -1,4 +1,4 @@
-import type { Subject } from "@/content/types";
+import { chLabel, type Subject } from "@/content/types";
 import { chapterQuestions, getQuestion, prepare, questionsOf, spread, type PracticeType, type Prepared, type Question } from "./questions";
 import { dueIds } from "./progress";
 import type { ReviewItem } from "./srs";
@@ -27,9 +27,9 @@ export function quizTitle(spec: QuizSpec, subject: Subject): string {
   const ch = subject.chapters.find((c) => c.id === spec.ch);
   switch (spec.mode) {
     case "practice":
-      return `${ch ? `Ch ${ch.id} · ` : ""}${spec.type === "mcq" ? "MCQs" : spec.type === "fill" ? "Fill-ups" : "True / False"}`;
+      return `${ch ? `${chLabel(ch)} · ` : ""}${TYPE_TITLE[spec.type ?? "mcq"]}`;
     case "test":
-      return `Chapter ${spec.ch} test`;
+      return ch ? `${chLabel(ch)} test` : "Chapter test";
     case "mock":
       return "Mock test";
     case "review":
@@ -55,7 +55,11 @@ export function bestKey(spec: QuizSpec, subject: Subject): string | null {
   }
 }
 
-const TEST_MIX = { mcq: 4, fill: 3, tf: 3 };
+const TYPE_TITLE: Record<PracticeType, string> = { mcq: "MCQs", fill: "Fill-ups", tf: "True / False", num: "Numericals" };
+
+/** Chapter test = 10 questions; chapters with numericals swap some objective ones for numericals. */
+const TEST_MIX: Record<PracticeType, number> = { mcq: 4, fill: 3, tf: 3, num: 0 };
+const TEST_MIX_NUM: Record<PracticeType, number> = { mcq: 3, fill: 2, tf: 2, num: 3 };
 const REVIEW_MAX = 20;
 const FF_COUNT = 15;
 
@@ -65,15 +69,22 @@ export function buildQuiz(spec: QuizSpec, subject: Subject, review: Record<strin
     case "practice":
       qs = shuffle(chapterQuestions(subject, spec.ch!, spec.type));
       break;
-    case "test":
+    case "test": {
+      const mix = chapterQuestions(subject, spec.ch!, "num").length >= 3 ? TEST_MIX_NUM : TEST_MIX;
       qs = shuffle(
-        (Object.keys(TEST_MIX) as PracticeType[]).flatMap((t) => pick(chapterQuestions(subject, spec.ch!, t), TEST_MIX[t])),
+        (Object.keys(mix) as PracticeType[]).flatMap((t) => pick(chapterQuestions(subject, spec.ch!, t), mix[t])),
       );
       break;
+    }
     case "mock": {
       const m = subject.mock ?? { mcq: 10, fill: 6, tf: 5, minutes: 20 };
       // sections in exam order: MCQ, then fill-ups, then true/false
-      qs = [...spread(subject, "mcq", m.mcq), ...spread(subject, "fill", m.fill), ...spread(subject, "tf", m.tf)];
+      qs = [
+        ...spread(subject, "mcq", m.mcq),
+        ...spread(subject, "fill", m.fill),
+        ...spread(subject, "tf", m.tf),
+        ...spread(subject, "num", m.num ?? 0),
+      ];
       break;
     }
     case "review":

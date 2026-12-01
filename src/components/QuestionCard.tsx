@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Prepared } from "@/lib/questions";
 import { TYPE_LABEL } from "@/lib/questions";
-import { displayFill } from "@/lib/grading";
+import { displayFill, formatNum } from "@/lib/grading";
 import { Html } from "./ui";
 
 export interface Response {
@@ -28,7 +28,44 @@ interface Props {
 }
 
 export function correctText(item: Prepared): string {
-  return item.kind === "choice" ? item.options[item.correct] : displayFill(item.q);
+  if (item.kind === "choice") return item.options[item.correct];
+  if (item.kind === "num") return `${formatNum(item.q.a)}${item.q.unit ? ` ${item.q.unit}` : ""}`;
+  return displayFill(item.q);
+}
+
+export function Steps({ steps }: { steps: string[] }) {
+  return (
+    <ol className="steps">
+      {steps.map((s, i) => (
+        <Html key={i} as="li" html={s} />
+      ))}
+    </ol>
+  );
+}
+
+function DataTable({ data }: { data: string[][] }) {
+  return (
+    <div className="tablewrap datatable">
+      <table>
+        <thead>
+          <tr>
+            {data[0].map((h, i) => (
+              <th key={i}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.slice(1).map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) => (
+                <td key={j}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export function QuestionCard({ item, value, onChange, onSubmit, result, exam, chapterLabel }: Props) {
@@ -36,7 +73,7 @@ export function QuestionCard({ item, value, onChange, onSubmit, result, exam, ch
   const locked = !!result;
 
   useEffect(() => {
-    if (item.kind === "fill" && !locked) inputRef.current?.focus({ preventScroll: true });
+    if (item.kind !== "choice" && !locked) inputRef.current?.focus({ preventScroll: true });
   }, [item, locked]);
 
   const praise = PRAISE[item.q.id.length % PRAISE.length];
@@ -56,6 +93,7 @@ export function QuestionCard({ item, value, onChange, onSubmit, result, exam, ch
           <Html html={item.q.q} />
         </p>
       )}
+      {item.kind === "num" && item.q.data && <DataTable data={item.q.data} />}
 
       {item.kind === "choice" ? (
         <div className={`opts ${item.q.type === "tf" ? "tfopts" : ""}`} role="radiogroup">
@@ -95,7 +133,8 @@ export function QuestionCard({ item, value, onChange, onSubmit, result, exam, ch
               value={(value as string) ?? ""}
               onChange={(e) => onChange(e.target.value)}
               disabled={locked}
-              placeholder="Type your answer"
+              placeholder={item.kind === "num" ? `Your answer${item.q.unit ? ` (${item.q.unit})` : ""}` : "Type your answer"}
+              inputMode={item.kind === "num" ? "decimal" : "text"}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
@@ -107,7 +146,10 @@ export function QuestionCard({ item, value, onChange, onSubmit, result, exam, ch
               </button>
             )}
           </form>
-          {!exam && !locked && (
+          {item.kind === "num" && !locked && (
+            <p className="small">Round to 2 decimal places if needed. Use paper for the working.</p>
+          )}
+          {item.kind === "fill" && !exam && !locked && (
             <div className="bank" aria-label="Word bank">
               {item.bank.map((w) => (
                 <button key={w} type="button" className="chipbtn" onClick={() => onChange(w)}>
@@ -128,7 +170,14 @@ export function QuestionCard({ item, value, onChange, onSubmit, result, exam, ch
             </p>
           )}
           {result.typo && <p className="small">Small spelling slip. In the exam, write it as "{correctText(item)}".</p>}
-          <Html as="p" html={item.q.e} />
+          {item.kind === "num" ? (
+            <>
+              <b>Working:</b>
+              <Steps steps={item.q.steps} />
+            </>
+          ) : (
+            <Html as="p" html={item.q.e} />
+          )}
         </div>
       )}
     </div>

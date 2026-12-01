@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getSubject } from "@/content";
-import type { Card } from "@/content/types";
+import { chLabel, type Card } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { mastery } from "@/lib/progress";
 import { shuffle } from "@/lib/util";
@@ -37,7 +37,9 @@ export default function ChapterPage() {
     <Page>
       <TopBar back={base} backLabel={`← ${subject.name}`} />
       <header className="stack" style={{ gap: 8 }}>
-        <span className="eyebrow">Chapter {chapter.id}</span>
+        <span className="eyebrow">
+          {subject.parts?.find((p) => p.tag === chapter.tag)?.name ?? "Chapter"} · {chLabel(chapter)}
+        </span>
         <h1>
           {chapter.icon} {chapter.title}
         </h1>
@@ -76,6 +78,11 @@ export default function ChapterPage() {
             <button className="btn" onClick={() => setTab("cards")}>
               Flashcards →
             </button>
+            {subject.formulas?.some((f) => f.ch === chapter.id) && (
+              <Link className="btn ghost" to={`${base}/formulas?ch=${chapter.id}`}>
+                📐 Formulas
+              </Link>
+            )}
             {tqCount > 0 && (
               <Link className="btn ghost" to={`${base}/teacher?ch=${chapter.id}`}>
                 ⭐ Teacher's questions ({tqCount})
@@ -92,11 +99,14 @@ export default function ChapterPage() {
           <div className="pickgrid">
             <Link className="pick" to={quiz("mode=test")} style={{ gridColumn: "1 / -1", background: "var(--hl-y)" }}>
               <b>📝 Chapter test</b>
-              <span>10 mixed questions, answers at the end{b(`test:${chapter.id}`) !== undefined ? ` · best ${b(`test:${chapter.id}`)}%` : ""}</span>
+              <span>10 mixed questions{chapter.num && chapter.num.length >= 3 ? " incl. 3 numericals" : ""}, answers at the end{b(`test:${chapter.id}`) !== undefined ? ` · best ${b(`test:${chapter.id}`)}%` : ""}</span>
             </Link>
             <PracticePick to={quiz("mode=practice&type=mcq")} title="MCQs" n={chapter.mcq.length} best={b(`practice:${chapter.id}:mcq`)} />
             <PracticePick to={quiz("mode=practice&type=fill")} title="Fill-ups" n={chapter.fill.length} best={b(`practice:${chapter.id}:fill`)} />
             <PracticePick to={quiz("mode=practice&type=tf")} title="True / False" n={chapter.tf.length} best={b(`practice:${chapter.id}:tf`)} />
+            {chapter.num?.length ? (
+              <PracticePick to={quiz("mode=practice&type=num")} title="🧮 Numericals" n={chapter.num.length} best={b(`practice:${chapter.id}:num`)} />
+            ) : null}
           </div>
           <p className="small">Practice shows the answer after every question. The chapter test shows answers at the end, like the real exam.</p>
         </section>
@@ -105,14 +115,14 @@ export default function ChapterPage() {
       <div className="row" style={{ justifyContent: "space-between" }}>
         {prev ? (
           <Link className="back" to={`${base}/c/${prev.id}`}>
-            ← Ch {prev.id}
+            ← {chLabel(prev)}
           </Link>
         ) : (
           <span />
         )}
         {next && (
           <Link className="back" to={`${base}/c/${next.id}`}>
-            Ch {next.id} →
+            {chLabel(next)} →
           </Link>
         )}
       </div>

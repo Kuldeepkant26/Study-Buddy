@@ -1,4 +1,4 @@
-import type { Chapter, Subject } from "@/content/types";
+import { chLabel, type Chapter, type Subject } from "@/content/types";
 import type { Data, Exam, QStat } from "@/store/useStore";
 import { masteryQuestions } from "./questions";
 import { isDue, type ReviewItem } from "./srs";
@@ -159,7 +159,7 @@ export function suggest(subject: Subject, data: Pick<Data, "stats" | "review" | 
         title: `Today: ${task.chapters.map((x) => x.short).join(" + ")}`,
         sub: `From your plan for ${exam.label}. Read the notes, then take the chapter test.`,
         to: `${base}/c/${c.id}`,
-        cta: `Open Chapter ${c.id}`,
+        cta: `Open ${chLabel(c)}`,
       };
     }
   }
@@ -168,7 +168,7 @@ export function suggest(subject: Subject, data: Pick<Data, "stats" | "review" | 
   if (weak) {
     const started = weak.m.answered > 0;
     return {
-      title: `${started ? "Practise" : "Start"} Chapter ${weak.chapter.id}`,
+      title: `${started ? "Practise" : "Start"} ${chLabel(weak.chapter)}`,
       sub: `${weak.chapter.title}${started ? ` (${weak.m.pct}% mastered)` : ""}`,
       to: `${base}/c/${weak.chapter.id}`,
       cta: started ? "Practise" : "Start",

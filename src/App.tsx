@@ -8,6 +8,7 @@ import ChapterPage from "@/pages/ChapterPage";
 import QuizPage from "@/pages/QuizPage";
 import TeacherQsPage from "@/pages/TeacherQsPage";
 import FullFormsPage from "@/pages/FullFormsPage";
+import FormulasPage from "@/pages/FormulasPage";
 import ReviewPage from "@/pages/ReviewPage";
 import ExamsPage from "@/pages/ExamsPage";
 import SettingsPage from "@/pages/SettingsPage";
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/s/:sid/quiz" element={<QuizPage />} />
         <Route path="/s/:sid/teacher" element={<TeacherQsPage />} />
         <Route path="/s/:sid/full-forms" element={<FullFormsPage />} />
+        <Route path="/s/:sid/formulas" element={<FormulasPage />} />
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/exams" element={<ExamsPage />} />
         <Route path="/settings" element={<SettingsPage />} />

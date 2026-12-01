@@ -30,8 +30,22 @@ describe.each(SUBJECTS.map((s) => [s.id, s] as const))("subject %s", (_id, subje
       }
       for (const t of c.tf) expect(typeof t.a, t.q).toBe("boolean");
       for (const card of c.cards) expect(card).toHaveLength(2);
+      for (const n of c.num ?? []) {
+        expect(Number.isFinite(n.a), n.q).toBe(true);
+        expect(n.steps.length, n.q).toBeGreaterThan(0);
+        if (n.data) for (const row of n.data) expect(row.length, n.q).toBe(n.data[0].length);
+      }
     });
   }
+
+  it("parts and formulas point at real chapters", () => {
+    if (subject.parts) {
+      for (const c of subject.chapters) expect(subject.parts.some((p) => p.tag === c.tag), c.title).toBe(true);
+      const labels = subject.chapters.map((c) => `${c.tag}${c.no}`);
+      expect(new Set(labels).size).toBe(labels.length);
+    }
+    for (const f of subject.formulas ?? []) expect(subject.chapters.some((c) => c.id === f.ch), f.name).toBe(true);
+  });
 
   it("teacher questions point at real chapters and have an answer", () => {
     for (const t of subject.teacherQs || []) {
@@ -46,5 +60,6 @@ describe.each(SUBJECTS.map((s) => [s.id, s] as const))("subject %s", (_id, subje
     expect(qs.filter((q) => q.type === "mcq").length).toBeGreaterThanOrEqual(subject.mock.mcq);
     expect(qs.filter((q) => q.type === "fill").length).toBeGreaterThanOrEqual(subject.mock.fill);
     expect(qs.filter((q) => q.type === "tf").length).toBeGreaterThanOrEqual(subject.mock.tf);
+    expect(qs.filter((q) => q.type === "num").length).toBeGreaterThanOrEqual(subject.mock.num ?? 0);
   });
 });

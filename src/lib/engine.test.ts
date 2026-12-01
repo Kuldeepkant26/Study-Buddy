@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { displayFill, gradeFill } from "./grading";
+import { displayFill, gradeFill, gradeNum, parseNumber } from "./grading";
 import { INTERVAL_DAYS, onCorrect, onWrong } from "./srs";
 import { addDays, dayKey, DAY } from "./util";
 import { planExam, streak, suggest } from "./progress";
 import { buildQuiz } from "./quiz";
 import { questionsOf } from "./questions";
 import bst from "@/content/business-studies";
+import eco from "@/content/economics";
 
 describe("gradeFill", () => {
   it("accepts exact, alt, case and punctuation differences", () => {
@@ -23,6 +24,26 @@ describe("gradeFill", () => {
     expect(gradeFill({ a: "1932" }, "1923").ok).toBe(false);
     expect(gradeFill({ a: "90", alt: ["90%"] }, "90 %").ok).toBe(true);
     expect(gradeFill({ a: "pure" }, "").ok).toBe(false);
+  });
+});
+
+describe("numericals", () => {
+  it("parses typed numbers with units and commas", () => {
+    expect(parseNumber("1,250")).toBe(1250);
+    expect(parseNumber("₹ 45.5")).toBe(45.5);
+    expect(parseNumber("120%")).toBe(120);
+    expect(parseNumber("72°")).toBe(72);
+    expect(parseNumber("-0.8")).toBe(-0.8);
+    expect(parseNumber("abc")).toBeNull();
+    expect(parseNumber("")).toBeNull();
+  });
+  it("accepts small rounding differences only", () => {
+    expect(gradeNum({ a: 25.67 }, "25.7").ok).toBe(true);
+    expect(gradeNum({ a: 25.67 }, "26").ok).toBe(false);
+    expect(gradeNum({ a: 0.84 }, "0.85").ok).toBe(true);
+    expect(gradeNum({ a: 0.84 }, "0.86").ok).toBe(false);
+    expect(gradeNum({ a: 40, tol: 0 }, "40").ok).toBe(true);
+    expect(gradeNum({ a: 40, tol: 0 }, "40.2").ok).toBe(false);
   });
 });
 
@@ -102,6 +123,20 @@ describe("quiz building", () => {
     expect(new Set(items.map((i) => i.q.ch)).size).toBeGreaterThanOrEqual(6);
     expect(items.map((i) => i.q.type).join(",")).toMatch(/^(mcq,){10}(fill,){6}(tf,){4}tf$/);
   });
+  it("numerical chapters put 3 numericals in the chapter test; Eco mock ends with numericals", () => {
+    const test = buildQuiz({ mode: "test", ch: 7 }, eco, {}, now);
+    expect(test).toHaveLength(10);
+    expect(test.filter((i) => i.kind === "num")).toHaveLength(3);
+    const mock = buildQuiz({ mode: "mock" }, eco, {}, now);
+    expect(mock).toHaveLength(25);
+    expect(mock.slice(-4).every((i) => i.kind === "num")).toBe(true);
+    expect(new Set(mock.map((i) => i.q.ch)).size).toBeGreaterThanOrEqual(12);
+  });
+  it("abbreviation fill answers display in capitals", () => {
+    const q = questionsOf(eco).find((x) => x.type === "fill" && x.a === "hyv");
+    expect(q && q.type === "fill" && displayFill(q)).toBe("HYV");
+  });
+
   it("review picks only due mistakes", () => {
     const qs = questionsOf(bst);
     const review = { [qs[0].id]: onWrong(undefined, now), [qs[1].id]: { box: 1, due: now + DAY, added: now } };

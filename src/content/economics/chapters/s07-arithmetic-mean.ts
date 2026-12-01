@@ -1,0 +1,58 @@
+import type { Chapter } from "@/content/types";
+import { NUM } from "../numericals";
+
+export default {
+  id: 7,
+  no: 7,
+  tag: "Stats",
+  title: "Measures of Central Tendency – Arithmetic Mean",
+  short: "Arithmetic Mean",
+  icon: "➗",
+  notes: [
+    "<b>Central tendency</b> (average) = one value that represents the whole data. Main averages: <b>Arithmetic Mean</b>, <b>Median</b>, <b>Mode</b>.",
+    "<b>Arithmetic mean</b> = sum of all values ÷ number of values. <b>X̄ = ΣX ÷ N</b>.",
+    "<b>Discrete series</b>: X̄ = ΣfX ÷ Σf. <b>Continuous series</b>: use mid-points m: X̄ = Σfm ÷ Σf.",
+    "Short-cut methods: <b>Assumed mean</b>: X̄ = A + Σfd ÷ Σf (d = m − A). <b>Step deviation</b>: X̄ = A + (Σfd′ ÷ Σf) × c (d′ = (m − A) ÷ c). They give the <b>same answer</b> with smaller numbers.",
+    "<b>Weighted mean</b> = ΣWX ÷ ΣW. Used when items have different importance (e.g. consumer price index).",
+    "<b>Combined mean</b> = (N₁X̄₁ + N₂X̄₂) ÷ (N₁ + N₂).",
+    "<b>Properties</b>: the sum of deviations from the mean is always <b>zero</b>: Σ(X − X̄) = 0. Sum of squared deviations from the mean is the minimum.",
+    "<b>Merits</b>: easy to calculate, based on <b>all</b> observations, rigidly defined, useful for further algebra.",
+    "<b>Demerits</b>: <b>affected by extreme values</b>, cannot be found for open-end classes without assumptions, cannot be located on a graph, may give an absurd value (e.g. 2.5 children).",
+  ],
+  cards: [
+    ["Arithmetic mean", "X̄ = ΣX ÷ N"],
+    ["Discrete series mean", "X̄ = ΣfX ÷ Σf"],
+    ["Step deviation", "X̄ = A + (Σfd′ ÷ Σf) × c"],
+    ["Weighted mean", "ΣWX ÷ ΣW"],
+    ["Combined mean", "(N₁X̄₁ + N₂X̄₂) ÷ (N₁ + N₂)"],
+    ["Key property", "Σ(X − X̄) = 0"],
+    ["Main demerit", "Affected by extreme values."],
+  ],
+  mcq: [
+    { q: "The sum of deviations of values from their arithmetic mean is always:", o: ["Maximum", "Zero", "One", "Negative"], a: 1, e: "Σ(X − X̄) = 0." },
+    { q: "Arithmetic mean is most affected by:", o: ["Middle values", "Extreme values", "Frequencies only", "Class width"], a: 1, e: "One very large or small value pulls the mean." },
+    { q: "In a continuous series, the mean is calculated using:", o: ["Lower limits", "Mid-points", "Upper limits", "Class width only"], a: 1, e: "Mid-points stand for each class." },
+    { q: "When items have different importance, we use the:", o: ["Simple mean", "Weighted mean", "Mode", "Median"], a: 1, e: "Weights show importance." },
+    { q: "In the step-deviation method, d′ =", o: ["m − A", "(m − A) ÷ c", "m × c", "A ÷ m"], a: 1, e: "Divide the deviation by the common factor c." },
+    { q: "The mean of 4, 6, 8, 10, 12 is:", o: ["6", "8", "10", "40"], a: 1, e: "40 ÷ 5 = 8." },
+    { q: "Arithmetic mean cannot be located:", o: ["By formula", "On a graph", "In a discrete series", "For individual data"], a: 1, e: "Median and mode can be found graphically; mean cannot." },
+    { q: "If each value is increased by 5, the mean:", o: ["Stays the same", "Increases by 5", "Doubles", "Becomes zero"], a: 1, e: "Change of origin shifts the mean by the same amount." },
+  ],
+  fill: [
+    { q: "In X̄ = ΣX ÷ N, N stands for the number of ___.", a: "observations", alt: ["items", "values", "observation"], e: "N = number of observations." },
+    { q: "The sum of deviations from the mean is always ___.", a: "zero", alt: ["0"], e: "Σ(X − X̄) = 0." },
+    { q: "Mean is affected by ___ values.", a: "extreme", e: "Very large or very small values." },
+    { q: "In a continuous series, we use the ___ of each class.", a: "mid-point", alt: ["midpoint", "mid point", "class mark", "mid-points", "midpoints"], e: "Mid-point / class mark." },
+    { q: "When items differ in importance, we calculate the ___ mean.", a: "weighted", e: "Weighted mean." },
+    { q: "In the assumed mean method, A stands for the ___ mean.", a: "assumed", e: "Assumed mean." },
+  ],
+  tf: [
+    { q: "Arithmetic mean is based on all observations.", a: true, e: "Every value is used." },
+    { q: "Arithmetic mean is not affected by extreme values.", a: false, e: "It IS affected by extreme values." },
+    { q: "Assumed mean and direct methods give different answers.", a: false, e: "They give the SAME answer." },
+    { q: "Mean can be found exactly for open-end classes.", a: false, e: "We need to assume the missing limits." },
+    { q: "Weighted mean is used to build the consumer price index.", a: true, e: "Items get weights by importance." },
+    { q: "Mean may give a value that is not in the data, like 2.5 children.", a: true, e: "This is a demerit." },
+  ],
+  num: NUM[7],
+} satisfies Chapter;

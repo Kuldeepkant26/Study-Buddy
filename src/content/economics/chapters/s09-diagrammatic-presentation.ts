@@ -1,0 +1,56 @@
+import type { Chapter } from "@/content/types";
+import { NUM } from "../numericals";
+
+export default {
+  id: 9,
+  no: 9,
+  tag: "Stats",
+  title: "Diagrammatic Presentation",
+  short: "Diagrammatic Presentation",
+  icon: "🥧",
+  notes: [
+    "<b>Diagrams</b> make data attractive, easy to understand and easy to compare, and they are remembered longer.",
+    "<b>Bar diagram</b>: a <b>one-dimensional</b> diagram; only the <b>length</b> (height) of a bar matters. Bars have <b>equal width</b> and <b>equal gaps</b>. Used for discrete or category data.",
+    "<b>Simple bar diagram</b>: one variable (e.g. production of wheat in different years).",
+    "<b>Multiple bar diagram</b>: two or more sets of data side by side for comparison (e.g. exports and imports each year).",
+    "<b>Sub-divided (component) bar diagram</b>: one bar divided into parts to show the components of a total (e.g. family expenditure on food, rent, clothes).",
+    "<b>Percentage bar diagram</b>: each bar = 100%, divided into components in <b>percentages</b>. Good for comparing shares.",
+    "<b>Pie diagram</b> (circular diagram): a circle divided into <b>sectors</b>. Whole circle = <b>360°</b>. <b>Angle = (Component ÷ Total) × 360°</b>.",
+    "Difference: bar diagrams have <b>gaps</b> between bars; a <b>histogram</b> has <b>no gaps</b>.",
+  ],
+  cards: [
+    ["Bar diagram", "One-dimensional; equal width and gaps; only length matters."],
+    ["Multiple bar diagram", "Two or more data sets side by side."],
+    ["Sub-divided bar diagram", "One bar split into components of a total."],
+    ["Percentage bar diagram", "Each bar = 100%, split into % shares."],
+    ["Pie diagram", "Circle of 360° split into sectors."],
+    ["Pie angle", "(Component ÷ Total) × 360°"],
+  ],
+  mcq: [
+    { q: "A bar diagram is a:", o: ["One-dimensional diagram", "Two-dimensional diagram", "Three-dimensional diagram", "Graph of time"], a: 0, e: "Only the length of the bar matters." },
+    { q: "A circle divided into sectors is a:", o: ["Bar diagram", "Pie diagram", "Histogram", "Ogive"], a: 1, e: "Pie / circular diagram." },
+    { q: "The total angle at the centre of a pie diagram is:", o: ["90°", "180°", "270°", "360°"], a: 3, e: "A full circle is 360°." },
+    { q: "To compare exports and imports over years, the best diagram is a:", o: ["Simple bar diagram", "Multiple bar diagram", "Histogram", "Ogive"], a: 1, e: "Two data sets side by side." },
+    { q: "To show the parts of family expenditure in one bar, use a:", o: ["Sub-divided bar diagram", "Simple bar diagram", "Line graph", "Ogive"], a: 0, e: "Component bar diagram." },
+    { q: "If a component is 25% of the total, its pie angle is:", o: ["25°", "45°", "90°", "180°"], a: 2, e: "0.25 × 360° = 90°." },
+    { q: "In a bar diagram, the bars have:", o: ["No gaps", "Equal width and equal gaps", "Different widths", "Only curved tops"], a: 1, e: "Equal width, equal gaps." },
+    { q: "In a percentage bar diagram, each bar shows:", o: ["10%", "50%", "100%", "360°"], a: 2, e: "Each bar is the whole = 100%." },
+  ],
+  fill: [
+    { q: "The whole circle in a pie diagram is ___ degrees.", a: "360", alt: ["360°"], e: "360°." },
+    { q: "A pie diagram is also called a ___ diagram.", a: "circular", e: "Circular diagram." },
+    { q: "In a bar diagram, only the ___ of the bar matters.", a: "length", alt: ["height"], e: "One-dimensional." },
+    { q: "A bar split into components of a total is a ___ bar diagram.", a: "sub-divided", alt: ["subdivided", "component", "sub divided"], e: "Sub-divided / component bar diagram." },
+    { q: "Two or more data sets side by side are shown by a ___ bar diagram.", a: "multiple", e: "Multiple bar diagram." },
+    { q: "Pie angle = (Component ÷ ___) × 360°.", a: "total", e: "Total." },
+  ],
+  tf: [
+    { q: "Bar diagrams have gaps between bars.", a: true, e: "Equal gaps. Histograms have no gaps." },
+    { q: "A pie diagram shows components as sectors of a circle.", a: true, e: "Sector angle is proportional to the value." },
+    { q: "A bar diagram is a two-dimensional diagram.", a: false, e: "It is ONE-dimensional (only length matters)." },
+    { q: "Bars in a bar diagram can have different widths.", a: false, e: "All bars have EQUAL width." },
+    { q: "A percentage bar diagram is useful for comparing shares.", a: true, e: "Every bar is 100%." },
+    { q: "Diagrams make data easy to remember.", a: true, e: "Visual impact lasts longer." },
+  ],
+  num: NUM[9],
+} satisfies Chapter;

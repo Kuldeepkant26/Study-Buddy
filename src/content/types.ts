@@ -25,6 +25,8 @@ export interface Fill {
   a: string;
   /** other accepted answers */
   alt?: string[];
+  /** how to display the answer, e.g. an abbreviation in capitals ("HYV") */
+  show?: string;
   e: string;
   t?: 1;
 }
@@ -36,11 +38,30 @@ export interface TF {
   t?: 1;
 }
 
+/** Numerical: she types a number, the app checks it and shows the worked steps. */
+export interface Num {
+  q: string;
+  /** optional data table; first row is the header */
+  data?: string[][];
+  a: number;
+  /** accepted difference from `a`; default: 1% of the answer or 0.01, whichever is bigger */
+  tol?: number;
+  unit?: string;
+  /** worked solution, one line per step (HTML subset) */
+  steps: string[];
+  t?: 1;
+}
+
 /** [front, back] */
 export type Card = [string, string];
 
 export interface Chapter {
+  /** unique within the subject; used in URLs and progress */
   id: number;
+  /** chapter number shown to the student (defaults to id), e.g. for two-book subjects */
+  no?: number;
+  /** short book/part tag shown before the number, e.g. "Stats", "IED" */
+  tag?: string;
   title: string;
   short: string;
   icon: string;
@@ -49,6 +70,21 @@ export interface Chapter {
   mcq: MCQ[];
   fill: Fill[];
   tf: TF[];
+  num?: Num[];
+}
+
+export interface Part {
+  /** matches Chapter.tag */
+  tag: string;
+  name: string;
+}
+
+export interface Formula {
+  /** chapter id */
+  ch: number;
+  name: string;
+  formula: string;
+  note?: string;
 }
 
 export interface TeacherQ {
@@ -66,6 +102,7 @@ export interface MockConfig {
   mcq: number;
   fill: number;
   tf: number;
+  num?: number;
   minutes: number;
 }
 
@@ -78,6 +115,9 @@ export interface Subject {
   classLevel: string;
   board: string;
   chapters: Chapter[];
+  /** for subjects with more than one book; chapters are grouped by Chapter.tag */
+  parts?: Part[];
+  formulas?: Formula[];
   teacherQs?: TeacherQ[];
   /** [abbreviation, full form] */
   fullForms?: [string, string][];
@@ -85,4 +125,7 @@ export interface Subject {
   links?: { label: string; url: string }[];
 }
 
-export type QType = "mcq" | "fill" | "tf" | "ff";
+export type QType = "mcq" | "fill" | "tf" | "num" | "ff";
+
+/** "Ch 3", or "Stats 3" for two-book subjects */
+export const chLabel = (c: Pick<Chapter, "id" | "no" | "tag">) => `${c.tag ?? "Ch"} ${c.no ?? c.id}`;

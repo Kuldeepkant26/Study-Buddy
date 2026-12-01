@@ -50,7 +50,9 @@ export default function SubjectPage() {
         <Link className="tool tool-main" to={`${base}/quiz?mode=mock&timer=1`}>
           <b>📝 Mock test</b>
           <span>
-            {subject.mock ? `${subject.mock.mcq} MCQs + ${subject.mock.fill} fill-ups + ${subject.mock.tf} true/false · ${subject.mock.minutes} min` : "Mixed questions"}
+            {subject.mock
+              ? `${subject.mock.mcq} MCQs + ${subject.mock.fill} fill-ups + ${subject.mock.tf} true/false${subject.mock.num ? ` + ${subject.mock.num} numericals` : ""} · ${subject.mock.minutes} min`
+              : "Mixed questions"}
             {mockBest !== undefined ? ` · best ${mockBest}%` : ""}
           </span>
         </Link>
@@ -62,6 +64,12 @@ export default function SubjectPage() {
           <Link className="tool" to={`${base}/teacher`}>
             <b>⭐ Teacher's questions</b>
             <span>{subject.teacherQs.length} with model answers</span>
+          </Link>
+        ) : null}
+        {subject.formulas?.length ? (
+          <Link className="tool" to={`${base}/formulas`}>
+            <b>📐 Formula sheet</b>
+            <span>{subject.formulas.length} formulas with notes</span>
           </Link>
         ) : null}
         {subject.fullForms?.length ? (
@@ -77,35 +85,48 @@ export default function SubjectPage() {
       </div>
 
       <h2 className="sec">Chapters</h2>
-      <ul className="chlist">
-        {subject.chapters.map((c) => {
-          const cm = mastery(subject, c.id, stats, review);
-          const tb = best[`${subject.id}:test:${c.id}`];
-          return (
-            <li key={c.id}>
-              <Link className="chrow" to={`${base}/c/${c.id}`}>
-                <span className="num">{c.id}</span>
-                <span className="chmain">
-                  <span className="chtitle">
-                    {c.icon} {c.title}
-                  </span>
-                  <Bar value={cm.pct} label={`Chapter ${c.id} mastery`} />
-                  <span className="meta">
-                    <span>{cm.pct}% mastered</span>
-                    {tb !== undefined && (
-                      <>
-                        <span>·</span>
-                        <span>test best {tb}%</span>
-                      </>
-                    )}
-                    <Stars n={stars(Math.max(cm.pct, tb ?? 0))} />
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {(subject.parts ?? [{ tag: "", name: "" }]).map((part) => (
+        <div key={part.tag} className="stack" style={{ gap: 10 }}>
+          {part.name && <span className="partname">{part.name}</span>}
+          <ul className="chlist">
+            {subject.chapters
+              .filter((c) => !part.tag || c.tag === part.tag)
+              .map((c) => {
+                const cm = mastery(subject, c.id, stats, review);
+                const tb = best[`${subject.id}:test:${c.id}`];
+                return (
+                  <li key={c.id}>
+                    <Link className="chrow" to={`${base}/c/${c.id}`}>
+                      <span className="num">{c.no ?? c.id}</span>
+                      <span className="chmain">
+                        <span className="chtitle">
+                          {c.icon} {c.title}
+                        </span>
+                        <Bar value={cm.pct} label={`${c.title} mastery`} />
+                        <span className="meta">
+                          <span>{cm.pct}% mastered</span>
+                          {c.num?.length ? (
+                            <>
+                              <span>·</span>
+                              <span>🧮 {c.num.length}</span>
+                            </>
+                          ) : null}
+                          {tb !== undefined && (
+                            <>
+                              <span>·</span>
+                              <span>test best {tb}%</span>
+                            </>
+                          )}
+                          <Stars n={stars(Math.max(cm.pct, tb ?? 0))} />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      ))}
 
       {subject.links?.length ? (
         <div className="stack" style={{ gap: 4 }}>

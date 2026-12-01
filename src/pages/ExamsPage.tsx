@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { SUBJECTS, getSubject } from "@/content";
+import { chLabel } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { planExam, upcomingExams } from "@/lib/progress";
 import { dayKey, daysBetween, formatDay, parseDay } from "@/lib/util";
@@ -109,7 +110,7 @@ export default function ExamsPage() {
                               <span key={c.id}>
                                 {n > 0 && " + "}
                                 <Link to={`/s/${subject!.id}/c/${c.id}`}>
-                                  Ch {c.id} {c.short}
+                                  {chLabel(c)} {c.short}
                                 </Link>
                               </span>
                             ))}
