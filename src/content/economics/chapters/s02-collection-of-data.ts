@@ -1,8 +1,9 @@
 import type { Chapter } from "@/content/types";
 
+// Textbook chapter 2. Regrouped from the app's earlier chapters: s03-collection-of-data.
 export default {
-  id: 3,
-  no: 3,
+  id: 2,
+  no: 2,
   tag: "Stats",
   title: "Collection of Data",
   short: "Collection of Data",

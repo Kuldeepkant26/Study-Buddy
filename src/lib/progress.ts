@@ -1,6 +1,7 @@
 import { chLabel, type Chapter, type Subject } from "@/content/types";
 import type { Data, Exam, QStat } from "@/store/useStore";
 import { masteryQuestions } from "./questions";
+import { examSummary, topPriority } from "./readiness";
 import { isDue, type ReviewItem } from "./srs";
 import { addDays, dayKey, daysBetween, parseDay, pct } from "./util";
 
@@ -131,7 +132,7 @@ export interface Suggestion {
   cta: string;
 }
 
-export function suggest(subject: Subject, data: Pick<Data, "stats" | "review" | "exams">, now: number): Suggestion {
+export function suggest(subject: Subject, data: Pick<Data, "stats" | "review" | "exams"> & Partial<Pick<Data, "lessons" | "written">>, now: number): Suggestion {
   const base = `/s/${subject.id}`;
   const due = dueIds(data.review, now, subject.id).length;
   if (due > 0)
@@ -162,6 +163,19 @@ export function suggest(subject: Subject, data: Pick<Data, "stats" | "review" | 
         cta: `Open ${chLabel(c)}`,
       };
     }
+  }
+
+  // with an exam blueprint: the chapter with the most marks still at risk
+  const summary = examSummary(subject, data);
+  const top = summary && topPriority(summary);
+  if (top) {
+    const started = top.readiness.answered > 0;
+    return {
+      title: `${started ? "Practise" : "Start"} ${chLabel(top.chapter)}: ${top.chapter.short}`,
+      sub: `${top.weight.marks} marks in the final exam, ${top.readiness.pct}% ready. The highest marks still to win.`,
+      to: `${base}/c/${top.chapter.id}`,
+      cta: started ? "Practise" : "Start",
+    };
   }
 
   const weak = weakestChapters(subject, data).find((r) => r.m.pct < STRONG);

@@ -5,6 +5,7 @@ import { onCorrect, onWrong, type ReviewItem } from "@/lib/srs";
 import { dayKey } from "@/lib/util";
 import { DEFAULT_STUDENT_NAME } from "@/config";
 import { DEFAULT_ACCENT, DEFAULT_MODE, isAccent, isMode, type AccentId, type ThemeMode } from "@/lib/themes";
+import { CONTENT_VERSION, migrateData } from "./migrate";
 
 export interface Prefs {
   name: string;
@@ -19,6 +20,19 @@ export interface QStat {
   /** was the latest attempt correct? */
   last: boolean;
   at: number;
+  /** when it was first answered (missing for answers saved before this was tracked) */
+  first?: number;
+}
+
+/** Self-marked written answer, kept per question. */
+export interface WrittenAttempt {
+  /** best score so far, in marks */
+  best: number;
+  /** latest score, in marks */
+  last: number;
+  max: number;
+  attempts: number;
+  at: number;
 }
 
 export interface Exam {
@@ -27,6 +41,8 @@ export interface Exam {
   /** YYYY-MM-DD */
   date: string;
   subjectId?: string;
+  /** "final" = the subject's annual exam, used for the Exam Prep countdown */
+  kind?: "final";
 }
 
 export interface Data {
@@ -41,6 +57,12 @@ export interface Data {
   activity: Record<string, number>;
   /** total mistakes fixed for good */
   mastered: number;
+  /** content layout the question ids refer to (see store/migrate.ts) */
+  contentVersion: number;
+  /** completed lesson segments, by "subject:chapter" */
+  lessons: Record<string, string[]>;
+  /** self-marked written answers, by written question id */
+  written: Record<string, WrittenAttempt>;
 }
 
 /** Local-only bookkeeping (not part of the synced data). */
@@ -51,7 +73,7 @@ export interface SyncMeta {
   updatedAt: number;
 }
 
-export const DATA_KEYS = ["prefs", "stats", "review", "best", "exams", "mood", "activity", "mastered"] as const;
+export const DATA_KEYS = ["prefs", "stats", "review", "best", "exams", "mood", "activity", "mastered", "contentVersion", "lessons", "written"] as const;
 
 interface Actions {
   answer: (qid: string, ok: boolean) => void;
@@ -62,6 +84,10 @@ interface Actions {
   setMood: (k: string) => void;
   reset: () => void;
   importData: (raw: unknown) => boolean;
+  /** mark a lesson segment as done ("subject:chapter", segment id) */
+  completeSegment: (lessonKey: string, segmentId: string) => void;
+  /** save a self-marked written answer */
+  saveWritten: (id: string, score: number, max: number) => void;
   /** replace local data with a copy from the server (does not count as a local change) */
   applyRemote: (data: unknown, owner: string, updatedAt: number) => void;
   /** wipe everything on this device (logout) */
@@ -77,6 +103,9 @@ export const initialData = (): Data => ({
   mood: null,
   activity: {},
   mastered: 0,
+  contentVersion: CONTENT_VERSION,
+  lessons: {},
+  written: {},
 });
 
 export const STORE_KEY = "study-buddy";
@@ -94,7 +123,7 @@ export const useStore = create<Data & SyncMeta & Actions>()(
           const prev = s.stats[qid];
           const stats = {
             ...s.stats,
-            [qid]: { seen: (prev?.seen ?? 0) + 1, correct: (prev?.correct ?? 0) + (ok ? 1 : 0), last: ok, at: now },
+            [qid]: { seen: (prev?.seen ?? 0) + 1, correct: (prev?.correct ?? 0) + (ok ? 1 : 0), last: ok, at: now, first: prev?.first ?? prev?.at ?? now },
           };
           const review = { ...s.review };
           let mastered = s.mastered;
@@ -130,6 +159,28 @@ export const useStore = create<Data & SyncMeta & Actions>()(
 
       setMood: (k) => set({ mood: { k, day: dayKey() }, updatedAt: Date.now() }),
 
+      completeSegment: (key, segId) =>
+        set((s) => {
+          const done = s.lessons[key] ?? [];
+          if (done.includes(segId)) return s;
+          return { lessons: { ...s.lessons, [key]: [...done, segId] }, updatedAt: Date.now() };
+        }),
+
+      saveWritten: (id, score, max) =>
+        set((s) => {
+          const now = Date.now();
+          const prev = s.written[id];
+          const today = dayKey(now);
+          return {
+            written: {
+              ...s.written,
+              [id]: { best: Math.max(prev?.best ?? 0, score), last: score, max, attempts: (prev?.attempts ?? 0) + 1, at: now },
+            },
+            activity: { ...s.activity, [today]: (s.activity[today] ?? 0) + 1 },
+            updatedAt: now,
+          };
+        }),
+
       reset: () => set((s) => ({ ...initialData(), prefs: s.prefs, updatedAt: Date.now() })),
 
       importData: (raw) => {
@@ -150,7 +201,7 @@ export const useStore = create<Data & SyncMeta & Actions>()(
       name: STORE_KEY,
       version: 1,
       storage: createJSONStorage(() => localStore),
-      partialize: ({ prefs, stats, review, best, exams, mood, activity, mastered, owner, updatedAt }): Data & SyncMeta => ({
+      partialize: ({ prefs, stats, review, best, exams, mood, activity, mastered, contentVersion, lessons, written, owner, updatedAt }): Data & SyncMeta => ({
         prefs,
         stats,
         review,
@@ -159,12 +210,17 @@ export const useStore = create<Data & SyncMeta & Actions>()(
         mood,
         activity,
         mastered,
+        contentVersion,
+        lessons,
+        written,
         owner,
         updatedAt,
       }),
       merge: (persisted, current) => {
         const p = (persisted || {}) as Partial<Data>;
-        return { ...current, ...p, prefs: normalizePrefs(p.prefs) };
+        // data saved before versioning has no contentVersion: treat it as v1 so it gets migrated
+        const data = migrateData({ ...current, ...p, prefs: normalizePrefs(p.prefs), contentVersion: p.contentVersion ?? 1 });
+        return { ...current, ...data };
       },
     },
   ),
@@ -205,12 +261,13 @@ export function parseBackup(raw: unknown): Data | null {
     if (!d || typeof d !== "object" || typeof d.stats !== "object" || typeof d.review !== "object") return null;
     const base = initialData();
     const picked = Object.fromEntries(DATA_KEYS.filter((k) => k in d).map((k) => [k, d[k]]));
-    return {
+    return migrateData({
       ...base,
       ...picked,
       prefs: normalizePrefs(d.prefs),
       exams: Array.isArray(d.exams) ? d.exams : [],
-    };
+      contentVersion: typeof d.contentVersion === "number" ? d.contentVersion : 1,
+    });
   } catch {
     return null;
   }

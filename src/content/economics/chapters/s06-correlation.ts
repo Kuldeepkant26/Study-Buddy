@@ -1,11 +1,14 @@
 import type { Chapter } from "@/content/types";
 import { NUM } from "../numericals";
+import { lesson, mustKnow } from "./s06-correlation.lesson";
+import { written } from "./s06-correlation.written";
 
+// Textbook chapter 6. Regrouped from the app's earlier chapters: s10-correlation.
 export default {
-  id: 10,
-  no: 10,
+  id: 6,
+  no: 6,
   tag: "Stats",
-  title: "Measures of Correlation",
+  title: "Correlation",
   short: "Correlation",
   icon: "chart-scatter",
   notes: [
@@ -53,5 +56,8 @@ export default {
     { q: "Correlation coefficient can be 1.5.", a: false, e: "It can never be more than +1." },
     { q: "Tied values are given the average of their ranks.", a: true, e: "E.g. two items at 3rd place get 3.5 each." },
   ],
-  num: NUM[10],
+  num: NUM[6],
+  lesson,
+  written,
+  mustKnow,
 } satisfies Chapter;

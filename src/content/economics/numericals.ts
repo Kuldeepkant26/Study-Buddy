@@ -3,10 +3,10 @@
 import type { Num } from "@/content/types";
 
 export const NUM: Record<number, Num[]> = {
-  "4": [
+  "3": [
     {
       "q": "Find the class mark of the class 20–30.",
-      "a": 25.0,
+      "a": 25,
       "steps": [
         "Class mark = (Lower limit + Upper limit) ÷ 2",
         "= (20 + 30) ÷ 2 = 50 ÷ 2 = <b>25</b>"
@@ -15,7 +15,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "The class mark of a class is 35 and the class width is 10. Find the upper class limit.",
-      "a": 40.0,
+      "a": 40,
       "steps": [
         "Upper limit = Class mark + (Class width ÷ 2)",
         "= 35 + (10 ÷ 2) = 35 + 5 = <b>40</b>",
@@ -35,7 +35,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Marks of 12 students: 5, 12, 18, 20, 25, 11, 14, 30, 19, 10, 22, 15. How many students fall in the class 10–20 (exclusive method)?",
-      "a": 7.0,
+      "a": 7,
       "steps": [
         "Exclusive method: 10–20 includes 10 but NOT 20 (20 goes to 20–30).",
         "Values from 10 up to 19: 10, 11, 12, 14, 15, 18, 19",
@@ -45,7 +45,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Find the 'less than 30' cumulative frequency.",
-      "a": 25.0,
+      "a": 25,
       "steps": [
         "'Less than 30' = all frequencies of classes below 30",
         "= 5 + 8 + 12 = <b>25</b>"
@@ -75,10 +75,50 @@ export const NUM: Record<number, Num[]> = {
       "tol": 0
     }
   ],
-  "7": [
+  "4": [
+    {
+      "q": "A family spends ₹4,000 on food out of a total expenditure of ₹10,000. Find the angle for food in a pie diagram.",
+      "a": 144,
+      "steps": [
+        "Angle = (Value ÷ Total) × 360°",
+        "= (4000 ÷ 10000) × 360° = 0.4 × 360° = <b>144°</b>"
+      ],
+      "unit": "°",
+      "tol": 0.5
+    },
+    {
+      "q": "Rent is ₹1,500 out of a total budget of ₹12,000. Find its angle in a pie diagram.",
+      "a": 45,
+      "steps": [
+        "Angle = (1500 ÷ 12000) × 360°",
+        "= 0.125 × 360° = <b>45°</b>"
+      ],
+      "unit": "°",
+      "tol": 0.5
+    },
+    {
+      "q": "In a pie diagram, a sector has an angle of 90°. The total is ₹8,000. Find the value of that sector.",
+      "a": 2000,
+      "steps": [
+        "Value = (Angle ÷ 360°) × Total",
+        "= (90 ÷ 360) × 8000 = ¼ × 8000 = <b>₹2,000</b>"
+      ],
+      "unit": "₹"
+    },
+    {
+      "q": "Out of 120 students, 30 come by bus. In a percentage bar diagram, what percentage should the 'bus' part show?",
+      "a": 25,
+      "steps": [
+        "Percentage = (Part ÷ Total) × 100",
+        "= (30 ÷ 120) × 100 = <b>25%</b>"
+      ],
+      "unit": "%"
+    }
+  ],
+  "5": [
     {
       "q": "Find the arithmetic mean of: 12, 15, 18, 20, 25, 30.",
-      "a": 20.0,
+      "a": 20,
       "steps": [
         "Mean (X̄) = ΣX ÷ N",
         "ΣX = 12 + 15 + 18 + 20 + 25 + 30 = 120",
@@ -114,7 +154,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Find the mean using the direct method.",
-      "a": 25.0,
+      "a": 25,
       "steps": [
         "Continuous series: take mid-points m = (lower + upper) ÷ 2",
         "m = 5, 15, 25, 35, 45",
@@ -188,7 +228,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "A student scored 70 (weight 2), 80 (weight 3) and 60 (weight 5). Find the weighted mean.",
-      "a": 68.0,
+      "a": 68,
       "steps": [
         "Weighted mean = ΣWX ÷ ΣW",
         "WX = 2×70=140, 3×80=240, 5×60=300",
@@ -198,7 +238,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Group A has 20 students with mean marks 60. Group B has 30 students with mean marks 50. Find the combined mean.",
-      "a": 54.0,
+      "a": 54,
       "steps": [
         "Combined mean = (N₁X̄₁ + N₂X̄₂) ÷ (N₁ + N₂)",
         "= (20×60 + 30×50) ÷ (20 + 30)",
@@ -207,7 +247,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "The mean of 5 numbers is 18. Four of them are 10, 15, 20 and 25. Find the fifth number.",
-      "a": 20.0,
+      "a": 20,
       "steps": [
         "Total of all 5 = Mean × N = 18 × 5 = 90",
         "Total of four = 10 + 15 + 20 + 25 = 70",
@@ -223,12 +263,10 @@ export const NUM: Record<number, Num[]> = {
         "Correct total = 400 − 54 + 45 = 391",
         "Correct mean = 391 ÷ 10 = <b>39.1</b>"
       ]
-    }
-  ],
-  "8": [
+    },
     {
       "q": "Find the median of: 7, 3, 9, 5, 11.",
-      "a": 7.0,
+      "a": 7,
       "steps": [
         "Arrange in order: 3, 5, 7, 9, 11",
         "N = 5 (odd). Median = size of (N + 1) ÷ 2 th item = 3rd item",
@@ -320,7 +358,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Find the mode of this discrete series.",
-      "a": 4.0,
+      "a": 4,
       "steps": [
         "Mode = the value with the highest frequency",
         "Highest frequency is 7, for X = 4",
@@ -382,7 +420,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "In a distribution, mean = 30 and median = 28. Find the mode using the empirical relation.",
-      "a": 24.0,
+      "a": 24,
       "steps": [
         "Mode = 3 Median − 2 Mean",
         "= 3 × 28 − 2 × 30 = 84 − 60 = <b>24</b>"
@@ -390,47 +428,7 @@ export const NUM: Record<number, Num[]> = {
       "tol": 0
     }
   ],
-  "9": [
-    {
-      "q": "A family spends ₹4,000 on food out of a total expenditure of ₹10,000. Find the angle for food in a pie diagram.",
-      "a": 144.0,
-      "steps": [
-        "Angle = (Value ÷ Total) × 360°",
-        "= (4000 ÷ 10000) × 360° = 0.4 × 360° = <b>144°</b>"
-      ],
-      "unit": "°",
-      "tol": 0.5
-    },
-    {
-      "q": "Rent is ₹1,500 out of a total budget of ₹12,000. Find its angle in a pie diagram.",
-      "a": 45.0,
-      "steps": [
-        "Angle = (1500 ÷ 12000) × 360°",
-        "= 0.125 × 360° = <b>45°</b>"
-      ],
-      "unit": "°",
-      "tol": 0.5
-    },
-    {
-      "q": "In a pie diagram, a sector has an angle of 90°. The total is ₹8,000. Find the value of that sector.",
-      "a": 2000.0,
-      "steps": [
-        "Value = (Angle ÷ 360°) × Total",
-        "= (90 ÷ 360) × 8000 = ¼ × 8000 = <b>₹2,000</b>"
-      ],
-      "unit": "₹"
-    },
-    {
-      "q": "Out of 120 students, 30 come by bus. In a percentage bar diagram, what percentage should the 'bus' part show?",
-      "a": 25.0,
-      "steps": [
-        "Percentage = (Part ÷ Total) × 100",
-        "= (30 ÷ 120) × 100 = <b>25%</b>"
-      ],
-      "unit": "%"
-    }
-  ],
-  "10": [
+  "6": [
     {
       "q": "Two judges ranked 5 students. Find Spearman's rank correlation.",
       "a": 0.8,
@@ -539,10 +537,10 @@ export const NUM: Record<number, Num[]> = {
       ]
     }
   ],
-  "11": [
+  "7": [
     {
       "q": "Find the price index by the simple aggregative method (base year = 100).",
-      "a": 125.0,
+      "a": 125,
       "steps": [
         "P₀₁ = (Σp₁ ÷ Σp₀) × 100",
         "Σp₁ = 15 + 25 + 35 = 75;  Σp₀ = 10 + 20 + 30 = 60",
@@ -571,7 +569,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "The price of a commodity rose from ₹40 in the base year to ₹46 in the current year. Find its price relative.",
-      "a": 115.0,
+      "a": 115,
       "steps": [
         "Price relative = (p₁ ÷ p₀) × 100",
         "= (46 ÷ 40) × 100 = <b>115</b>"
@@ -659,7 +657,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Find the index by the simple average of price relatives method.",
-      "a": 120.0,
+      "a": 120,
       "steps": [
         "Price relative = (p₁ ÷ p₀) × 100 for each item",
         "Relatives: 120, 110, 130",
@@ -688,7 +686,7 @@ export const NUM: Record<number, Num[]> = {
     },
     {
       "q": "Find the consumer price index (weighted average of price relatives).",
-      "a": 139.0,
+      "a": 139,
       "steps": [
         "CPI = ΣWR ÷ ΣW",
         "WR = 50×140=7000, 20×120=2400, 30×150=4500",

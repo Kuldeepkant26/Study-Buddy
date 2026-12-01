@@ -97,6 +97,22 @@ Chapter shape (see `src/content/types.ts`):
 - `formulas` on the subject feeds the formula sheet page.
 - Question ids are a hash of the question text, so editing a question's text resets its progress.
 
+## Exam Prep and chapter packs
+
+**Exam Prep** (Subject → Exam Prep) lists every chapter by the marks still at risk: chapter marks × (1 − readiness). It needs the subject's exam blueprint, e.g. `src/content/economics/exam.ts`: paper pattern, time plan, chapter marks (`weights`), likely questions and sources. Tests check that it adds up to the total marks.
+
+Readiness (`src/lib/readiness.ts`) mixes what can be measured for a chapter: lesson 15%, objective questions 20%, numericals 25%, written answers 25% (retention 15% to come). Parts a chapter doesn't have are left out and the rest rescaled.
+
+A chapter becomes a full **exam pack** by adding three optional fields (see Correlation, `src/content/economics/chapters/s06-correlation.*`):
+
+- `lesson`: short parts, each a list of blocks (`text`, `points`, `callout`, `formula`, `table`, `figure`, `example`) and `check` questions she must get right to finish the part. Figures are animated components in `src/components/lesson/figures`, chosen by `figure.id`.
+- `written`: exam-style questions (2/3/4/7 marks) with marking `points` that add up to the marks.
+- `mustKnow`: definitions, formulas and facts for the Revise tab.
+
+Numbers in lessons and written answers are recomputed in `src/content/content.test.ts` with `src/lib/stats.ts`, so a typo in a worked example fails the tests.
+
+Saved progress refers to question ids that include the chapter id. If chapters are renumbered, bump `CONTENT_VERSION` in `src/store/migrate.ts` and add a mapping so progress follows the questions.
+
 ## Project structure
 
 ```
@@ -111,9 +127,10 @@ src/
   components/
     ui/               design-system primitives: Button, Card, Badge, Progress, Field, Segmented, Switch, Alert, Dialog…
     layout/           app shell (top navbar, phone tab bar, user menu), Logo, Page + PageHeader, ThemeSync
-    study/            QuestionCard, Flashcards, SubjectCard, NextStepCard, DataTable, ContentIcon
+    study/            QuestionCard, Flashcards, SubjectCard, NextStepCard, DataTable, ContentIcon, WrittenPractice, RevisePanel, Exam Prep bits
+    lesson/           LessonView (parts + checks), lesson blocks, Explainer (step-by-step animation frame), figures/
     settings/         settings sections (account, PIN, sync status)
-  pages/              Login, Dashboard (Home), Subjects, Subject, Chapter, Quiz, Teacher Qs, Full forms, Formulas, Mistakes, Planner, Settings, Admin
+  pages/              Login, Dashboard (Home), Subjects, Subject, Exam Prep, Chapter, Quiz, Teacher Qs, Full forms, Formulas, Mistakes, Planner, Settings, Admin
   styles/index.css    Tailwind CSS v4 + design tokens (light/dark modes, accent colours)
 ```
 

@@ -8,6 +8,7 @@ import { ButtonLink, Card, IconTile, SectionHeading, StatCard } from "@/componen
 import { Page, PageHeader } from "@/components/layout/Page";
 import { NextStepCard } from "@/components/study/NextStepCard";
 import { MoreSubjectsCard, SubjectCard } from "@/components/study/SubjectCard";
+import { ExamPrepCard } from "@/components/study/ExamBits";
 import { Link } from "react-router-dom";
 
 const MOODS: { k: string; icon: LucideIcon; label: string; reply: string }[] = [
@@ -23,13 +24,13 @@ function greeting(now: Date) {
 }
 
 export default function Home() {
-  const { prefs, mood, setMood, stats, review, exams, activity } = useStore();
+  const { prefs, mood, setMood, stats, review, exams, activity, lessons, written } = useStore();
   const now = Date.now();
   const todayMood = mood && mood.day === dayKey(now) ? MOODS.find((m) => m.k === mood.k) : undefined;
   const due = dueIds(review, now).length;
   const nextExam = upcomingExams(exams, now)[0];
   const focus = getSubject(nextExam?.subjectId) ?? SUBJECTS[0];
-  const tip = focus ? suggest(focus, { stats, review, exams }, now) : null;
+  const tip = focus ? suggest(focus, { stats, review, exams, lessons, written }, now) : null;
   const days = nextExam ? daysBetween(now, parseDay(nextExam.date)) : 0;
   const s = streak(activity, now);
   const overall = SUBJECTS.length ? Math.round(SUBJECTS.reduce((sum, sub) => sum + mastery(sub, undefined, stats, review).pct, 0) / SUBJECTS.length) : 0;
@@ -74,6 +75,7 @@ export default function Home() {
         </div>
 
         <aside className="space-y-6">
+          <ExamPrepCard subjects={SUBJECTS} />
           <Card className="space-y-4 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-[15px] font-semibold tracking-tight">Next exam</h3>

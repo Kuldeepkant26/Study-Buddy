@@ -1,15 +1,12 @@
 import type { Subject } from "@/content/types";
-import s1 from "./chapters/s01-economics-introduction";
-import s2 from "./chapters/s02-meaning-of-statistics";
-import s3 from "./chapters/s03-collection-of-data";
-import s4 from "./chapters/s04-organisation-of-data";
-import s5 from "./chapters/s05-textual-tabular";
-import s6 from "./chapters/s06-graphic-presentation";
-import s7 from "./chapters/s07-arithmetic-mean";
-import s8 from "./chapters/s08-median-mode";
-import s9 from "./chapters/s09-diagrammatic-presentation";
-import s10 from "./chapters/s10-correlation";
-import s11 from "./chapters/s11-index-numbers";
+import s1 from "./chapters/s01-introduction";
+import s2 from "./chapters/s02-collection-of-data";
+import s3 from "./chapters/s03-organisation-of-data";
+import s4 from "./chapters/s04-presentation-of-data";
+import s5 from "./chapters/s05-central-tendency";
+import s6 from "./chapters/s06-correlation";
+import s7 from "./chapters/s07-index-numbers";
+import s8 from "./chapters/s08-use-of-statistical-tools";
 import i1 from "./chapters/i01-eve-of-independence";
 import i2 from "./chapters/i02-indian-economy-1950-1990";
 import i3 from "./chapters/i03-lpg";
@@ -20,6 +17,7 @@ import i7 from "./chapters/i07-environment";
 import i8 from "./chapters/i08-comparative-development";
 import formulas from "./formulas";
 import fullForms from "./full-forms";
+import exam from "./exam";
 
 const subject: Subject = {
   id: "economics",
@@ -33,11 +31,13 @@ const subject: Subject = {
     { tag: "Stats", name: "Book 1 · Statistics" },
     { tag: "IED", name: "Book 2 · Indian Economic Development" },
   ],
-  // Statistics chapters use ids 1–11, IED chapters use ids 12–19 (shown as IED 1–8)
-  chapters: [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, i1, i2, i3, i4, i5, i6, i7, i8],
+  // Statistics = the textbook's 8 chapters (ids 1–8). IED chapters keep ids 12–19 (shown as IED 1–8)
+  // so progress saved by earlier versions stays attached to the same questions.
+  chapters: [s1, s2, s3, s4, s5, s6, s7, s8, i1, i2, i3, i4, i5, i6, i7, i8],
   formulas,
   fullForms,
   mock: { mcq: 10, fill: 6, tf: 5, num: 4, minutes: 30 },
+  exam,
 };
 
 export default subject;

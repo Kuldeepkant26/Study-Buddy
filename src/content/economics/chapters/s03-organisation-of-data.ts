@@ -1,9 +1,10 @@
 import type { Chapter } from "@/content/types";
 import { NUM } from "../numericals";
 
+// Textbook chapter 3. Regrouped from the app's earlier chapters: s04-organisation-of-data.
 export default {
-  id: 4,
-  no: 4,
+  id: 3,
+  no: 3,
   tag: "Stats",
   title: "Organisation of Data",
   short: "Organisation of Data",
@@ -55,5 +56,5 @@ export default {
     { q: "Classification by time is chronological classification.", a: true, e: "Chronos = time." },
     { q: "'60 and above' is an open-end class.", a: true, e: "Its upper limit is missing." },
   ],
-  num: NUM[4],
+  num: NUM[3],
 } satisfies Chapter;

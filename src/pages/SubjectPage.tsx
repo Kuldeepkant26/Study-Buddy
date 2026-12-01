@@ -9,6 +9,8 @@ import { Badge, Card, CardLink, Eyebrow, IconTile, Progress, ProgressRing, Secti
 import { Page, PageHeader } from "@/components/layout/Page";
 import { ContentTile } from "@/components/study/ContentIcon";
 import { NextStepCard } from "@/components/study/NextStepCard";
+import { SubjectTabs } from "@/components/study/SubjectTabs";
+import { chapterWeight } from "@/lib/readiness";
 import NotFound from "./NotFound";
 
 function mockSummary(subject: Subject) {
@@ -20,11 +22,11 @@ function mockSummary(subject: Subject) {
 export default function SubjectPage() {
   const { sid } = useParams();
   const subject = getSubject(sid);
-  const { stats, review, exams, best } = useStore();
+  const { stats, review, exams, best, lessons, written } = useStore();
   if (!subject) return <NotFound />;
   const now = Date.now();
   const m = mastery(subject, undefined, stats, review);
-  const tip = suggest(subject, { stats, review, exams }, now);
+  const tip = suggest(subject, { stats, review, exams, lessons, written }, now);
   const due = dueIds(review, now, subject.id).length;
   const base = `/s/${subject.id}`;
   const mockBest = best[`${subject.id}:mock`];
@@ -46,7 +48,9 @@ export default function SubjectPage() {
         eyebrow={`Class ${subject.classLevel} · ${subject.board}`}
         title={subject.name}
         description={subject.description}
-      />
+      >
+        <SubjectTabs subject={subject} />
+      </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <NextStepCard tip={tip} label="Next step" className="lg:col-span-2" />
@@ -91,6 +95,7 @@ export default function SubjectPage() {
                 .map((c) => {
                   const cm = mastery(subject, c.id, stats, review);
                   const tb = best[`${subject.id}:test:${c.id}`];
+                  const w = chapterWeight(subject, c.id);
                   return (
                     <Link key={c.id} to={`${base}/c/${c.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-muted/70 sm:px-5">
                       <ContentTile name={c.icon} tone="neutral" />
@@ -98,6 +103,11 @@ export default function SubjectPage() {
                         <p className="truncate font-medium">{c.title}</p>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
                           <span className="font-medium text-foreground/70">{chLabel(c)}</span>
+                          {w && (
+                            <Badge tone={w.marks >= 10 ? "primary" : "neutral"} className="px-1.5 py-0 text-[11px]">
+                              {w.marks} marks in final
+                            </Badge>
+                          )}
                           <span aria-hidden="true">·</span>
                           <span>{cm.pct}% mastered</span>
                           {c.num?.length ? (

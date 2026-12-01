@@ -1,9 +1,10 @@
 import type { Chapter } from "@/content/types";
 import { NUM } from "../numericals";
 
+// Textbook chapter 7. Regrouped from the app's earlier chapters: s11-index-numbers.
 export default {
-  id: 11,
-  no: 11,
+  id: 7,
+  no: 7,
   tag: "Stats",
   title: "Index Numbers",
   short: "Index Numbers",
@@ -53,5 +54,5 @@ export default {
     { q: "Index numbers are exact measurements.", a: false, e: "They are approximate indicators." },
     { q: "The base year index is always 100.", a: true, e: "Everything is compared with 100." },
   ],
-  num: NUM[11],
+  num: NUM[7],
 } satisfies Chapter;

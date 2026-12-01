@@ -1,32 +1,48 @@
-import { useParams, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookMarked, BookOpen, Calculator, ChevronLeft, ChevronRight, ClipboardCheck, GalleryVerticalEnd, Info, PenLine, SquareFunction, type LucideIcon } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { chapterReadiness, chapterWeight } from "@/lib/readiness";
+import { StatusBadge } from "@/components/study/ExamBits";
+import { ArrowRight, BookMarked, BookOpen, Calculator, ChevronLeft, ChevronRight, ClipboardCheck, FileText, GalleryVerticalEnd, GraduationCap, Info, PenLine, RotateCcw, SquareFunction, Target, type LucideIcon } from "lucide-react";
 import { getSubject } from "@/content";
 import { chLabel, type Chapter } from "@/content/types";
 import { useStore } from "@/store/useStore";
 import { mastery } from "@/lib/progress";
 import { cn } from "@/lib/cn";
-import { Button, ButtonLink, Card, CardLink, Html, IconTile, Progress } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, CardLink, Html, IconTile, Progress } from "@/components/ui";
 import { Page, PageHeader } from "@/components/layout/Page";
 import { ContentTile } from "@/components/study/ContentIcon";
 import { Flashcards } from "@/components/study/Flashcards";
+import { WrittenPractice } from "@/components/study/WrittenPractice";
+import { RevisePanel } from "@/components/study/RevisePanel";
+import { LessonView } from "@/components/lesson/LessonView";
 import NotFound from "./NotFound";
 
-const TABS: { k: "notes" | "cards" | "practice"; label: string; icon: LucideIcon }[] = [
-  { k: "notes", label: "Notes", icon: BookOpen },
-  { k: "cards", label: "Flashcards", icon: GalleryVerticalEnd },
-  { k: "practice", label: "Practice", icon: PenLine },
-];
-type Tab = (typeof TABS)[number]["k"];
+type Tab = "learn" | "notes" | "cards" | "practice" | "exam" | "revise";
+const TAB_INFO: Record<Tab, { label: string; icon: LucideIcon }> = {
+  learn: { label: "Learn", icon: GraduationCap },
+  notes: { label: "Notes", icon: BookOpen },
+  cards: { label: "Flashcards", icon: GalleryVerticalEnd },
+  practice: { label: "Practice", icon: PenLine },
+  exam: { label: "Exam questions", icon: FileText },
+  revise: { label: "Revise", icon: RotateCcw },
+};
+
+/** Chapters with an interactive lesson get the full exam pack; others keep the simple notes layout. */
+function tabsFor(chapter: Chapter): Tab[] {
+  const exam: Tab[] = chapter.written?.length ? ["exam"] : [];
+  return chapter.lesson ? ["learn", "practice", ...exam, "revise"] : ["notes", "cards", "practice", ...exam];
+}
 
 export default function ChapterPage() {
   const { sid, cid } = useParams();
   const [params, setParams] = useSearchParams();
   const subject = getSubject(sid);
   const chapter = subject?.chapters.find((c) => c.id === Number(cid));
-  const { stats, review, best } = useStore();
+  const { stats, review, best, lessons, written } = useStore();
   if (!subject || !chapter) return <NotFound />;
 
-  const tab = (params.get("tab") as Tab) || "notes";
+  const tabs = tabsFor(chapter);
+  const asked = params.get("tab") as Tab | null;
+  const tab: Tab = asked && tabs.includes(asked) ? asked : tabs[0];
   const setTab = (t: Tab) => setParams({ tab: t }, { replace: true });
   const m = mastery(subject, chapter.id, stats, review);
   const base = `/s/${subject.id}`;
@@ -35,8 +51,14 @@ export default function ChapterPage() {
   const testBest = b(`test:${chapter.id}`);
   const tqCount = subject.teacherQs?.filter((t) => t.ch === chapter.id).length ?? 0;
   const hasFormulas = subject.formulas?.some((f) => f.ch === chapter.id);
-  const prev = subject.chapters.find((c) => c.id === chapter.id - 1);
-  const next = subject.chapters.find((c) => c.id === chapter.id + 1);
+  // previous/next within the same book, in book order
+  const book = subject.chapters.filter((c) => c.tag === chapter.tag);
+  const at = book.indexOf(chapter);
+  const prev = book[at - 1];
+  const next = book[at + 1];
+  const weight = chapterWeight(subject, chapter.id);
+  // chapters in the exam blueprint show exam readiness; others show question mastery
+  const ready = weight ? chapterReadiness(subject, chapter, { stats, review, lessons, written }) : null;
   const partName = subject.parts?.find((p) => p.tag === chapter.tag)?.name;
 
   return (
@@ -48,19 +70,30 @@ export default function ChapterPage() {
         title={chapter.title}
       >
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground tabular-nums">
-          <div className="flex w-full items-center gap-3 sm:w-56">
-            <Progress value={m.pct} label="Chapter mastery" />
-            <span className="font-medium text-foreground">{m.pct}%</span>
+          <div className="flex w-full items-center gap-3 sm:w-64">
+            <Progress value={ready ? ready.pct : m.pct} label={ready ? "Exam readiness" : "Chapter mastery"} />
+            <span className="font-medium whitespace-nowrap text-foreground">
+              {ready ? `${ready.pct}% ready` : `${m.pct}%`}
+            </span>
           </div>
+          {ready && <StatusBadge status={ready.status} />}
           <span>
             {m.answered}/{m.total} questions tried
           </span>
           {testBest !== undefined && <span>Test best {testBest}%</span>}
+          {weight && (
+            <Link to={`${base}/exam`} className="inline-flex">
+              <Badge tone={weight.marks >= 10 ? "primary" : "neutral"}>
+                <Target /> {weight.marks} marks in the final exam
+              </Badge>
+            </Link>
+          )}
         </div>
       </PageHeader>
 
-      <div role="tablist" aria-label="Chapter sections" className="flex gap-1 border-b border-border">
-        {TABS.map((t) => {
+      <div role="tablist" aria-label="Chapter sections" className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0">
+        {tabs.map((k) => {
+          const t = { k, ...TAB_INFO[k] };
           const active = tab === t.k;
           return (
             <button
@@ -70,7 +103,7 @@ export default function ChapterPage() {
               aria-selected={active}
               onClick={() => setTab(t.k)}
               className={cn(
-                "relative -mb-px inline-flex items-center gap-2 border-b-2 px-3 pt-1 pb-3 text-sm font-medium transition-colors",
+                "relative -mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 pt-1 pb-3 text-sm font-medium whitespace-nowrap transition-colors",
                 active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
@@ -82,6 +115,9 @@ export default function ChapterPage() {
       </div>
 
       <div key={tab} className="animate-enter">
+        {tab === "learn" && <LessonView subject={subject} chapter={chapter} onFinish={() => setTab("practice")} />}
+        {tab === "exam" && <WrittenPractice subject={subject} chapter={chapter} />}
+        {tab === "revise" && <RevisePanel chapter={chapter} onPractise={() => setTab("practice")} />}
         {tab === "notes" && (
           <section className="space-y-6">
             <Card className="p-6 sm:p-8">
